@@ -29,6 +29,12 @@ grant all on schema public to fox;
 exit
 ```
 
+### v1.6.0: curated layer
+HOnK v1.6.0 is the v1.5.0 graph, unchanged, plus a curated layer (`ontologies/HOnK-v1-6-0-curated-layer.nt`, built by
+`curated_layer/`). The layer adds `honk:curatedSynonym` (shared WordNet synset, inflected or alternative form, or
+corroborated by ConceptNet and Wiktionary; use one hop) and `honk:antonym`, a sub-property of `honk:neqTo` (WordNet
+antonyms, or corroborated by ConceptNet and Wiktionary). See [`curated_layer/README.md`](curated_layer/README.md).
+
 ### 2. Getting Supporting Files
 The following knowledge bases are used. The download script fetches and extracts all files in the correct format:
 ```bash
