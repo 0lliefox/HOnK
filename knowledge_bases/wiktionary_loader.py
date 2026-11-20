@@ -20,6 +20,33 @@ def is_term(word):
     return bool(re.search(r"\w", word)) and not MARKUP.search(word)
 
 
+# Lists of words related by form or origin (Wiktionary's "Derived terms" and "Related terms" sections), whose note
+# names the list, not one of the word's senses.
+WORD_LISTS = frozenset({'derived', 'related'})
+# Wording of a related/derived list's note that says its terms are not related to the headword ("etymologically
+# unrelated terms", "not etymologically related", 'terms containing "dai" of different etymology', "not to be confused
+# with"), and of one that marks them as confusable with it ("Similarly named but unrelated fields", "Similar-looking but
+# unrelated terms, not to be confused with the above").
+UNRELATED_NOTE = re.compile(r"unrelated|not (?:etymologically )?related|different etymology|not to be confused",
+                            re.IGNORECASE)
+CONFUSABLE_NOTE = re.compile(r"confus|similar|look|sound|named", re.IGNORECASE)
+
+
+def item_relation(class_type, note):
+    """The relation an item listed under *class_type* is given, from its note (the item's "sense"). An item of a
+    related or derived list whose note says it is unrelated is not related: a confusable term (etymology, entomology)
+    is neqTo the headword; a term that merely contains the word with another origin ("etymologically unrelated terms
+    containing 'con'": air-con) has no relation to it, and None is returned. Up to v1.6.0 every item whose note held
+    "unrelated", in any list, was neqTo: 280 terms of another origin with no relation stated; "not to be confused with"
+    and "not etymologically related" lists stayed related (French Guiana related to French Guinea); and a synonym whose
+    sense label reads "unrelated and unspecialized" (eclectic, heterogeneous) was neqTo: other lists' notes name a
+    sense, not a relation."""
+    note = note or ''
+    if class_type not in WORD_LISTS or not UNRELATED_NOTE.search(note):
+        return class_type
+    return 'neqTo' if CONFUSABLE_NOTE.search(note) else None
+
+
 class WiktionaryLoader(AbstractLoader):
     def __init__(self, builder):
         super().__init__(builder)
@@ -139,8 +166,9 @@ class WiktionaryLoader(AbstractLoader):
                             if not c_item or not is_term(c_item):
                                 continue
 
-                            sense = s_obj.get('sense', '')
-                            rel_type = 'neqTo' if 'unrelated' in sense.lower() else class_type
+                            rel_type = item_relation(class_type, s_obj.get('sense'))
+                            if rel_type is None:
+                                continue
 
                             c_item_pos = self.resolve_target_pos(c_item, pos, class_type, word_to_pos)
 

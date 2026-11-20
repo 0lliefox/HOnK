@@ -74,3 +74,21 @@ def test_markup_and_separators_are_no_relation_targets():
     cat = _entry('cat', 'noun', synonyms=[{'word': ';'}, {'word': 'dog [⇒ thesaurus] (slang)'}, {'word': 'moggy'}])
     _, relations, _ = _load([cat, _entry('moggy', 'noun')])
     assert {r[2] for r in relations} == {'moggy'}
+
+
+def test_an_unrelated_note_is_read_only_on_related_and_derived_lists():
+    """Ruling of 14 Nov 2026: of a related/derived list's items noted as unrelated, confusable terms are neqTo the
+    headword (etymology, entomology) and terms that merely contain the word with another origin get no edge (air-con).
+    v1.6.0 made every item noted "unrelated", in any list, neqTo (so a synonym labelled "unrelated and unspecialized"
+    too) and missed the other wordings ("not to be confused with" stayed related)."""
+    entries = [
+        _entry('entomology', 'noun', related=[{'word': 'etymology', 'sense': 'Similarly named but unrelated fields'}]),
+        _entry('con', 'noun', derived=[{'word': 'air-con', 'sense': "etymologically unrelated terms containing 'con'"}]),
+        _entry('eclectic', 'adj', synonyms=[{'word': 'heterogeneous', 'sense': 'unrelated and unspecialized'}]),
+        _entry('French Guiana', 'name', related=[{'word': 'French Guinea', 'sense': 'not to be confused with'}]),
+        _entry('etymology', 'noun'), _entry('air-con', 'noun'), _entry('heterogeneous', 'adj'),
+        _entry('French Guinea', 'name')]
+    _, relations, _ = _load(entries)
+    assert sorted((s, r, o) for s, r, o, _ in relations) == [('French Guiana', 'neqTo', 'French Guinea'),
+                                                            ('eclectic', 'synonyms', 'heterogeneous'),
+                                                            ('entomology', 'neqTo', 'etymology')]
