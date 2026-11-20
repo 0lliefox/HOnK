@@ -1,0 +1,158 @@
+{
+    "ADM": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "cbsa": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "amt": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "comarca": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "tourism": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "un m49 region": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "RGN": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "ceremonial county": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "ADM1": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "dependency": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "member of the commonwealth": {
+        "rel": "relatedTo",
+        "relNegated": false
+    },
+    "jp_region": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "RGN-NUTS": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "adm": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "stadtteil": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "university building": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "campus building": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "lugar": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "fusion": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "children": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "žďár nad sázavou": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "serving": {
+        "rel": "relatedTo",
+        "relNegated": false
+    },
+    "second-order administrative division": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "quartier": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "part of the village": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "parent": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "okres žďár nad sázavou ": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "municipality": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "identical": {
+        "rel": "eq",
+        "relNegated": false
+    },
+    "hotel u rausu": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "freguesia": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "first-order administrative division": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "division": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "contains": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "city": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "adm4": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "adm1": {
+        "rel": "partOf",
+        "relNegated": false
+    },
+    "2": {
+        "rel": "partOf",
+        "relNegated": false
+    }
+}

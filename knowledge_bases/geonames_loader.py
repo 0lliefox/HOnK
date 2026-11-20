@@ -57,6 +57,32 @@ def place_type(feature_class, feature_code):
     return "LOC"
 
 
+def read_hierarchy(path):
+    """GeoNames' hierarchy as {parentId: [(childId, type), ...]}, in file order. From its hierarchy.txt (parentId,
+    childId, type: 'ADM' the administrative hierarchy, other types entered by users, often none), or from the
+    {parentId: [childId, ...]} JSON that tools/create_geoname_files.py made from it up to v1.6.0, which dropped the
+    type: every row is then untyped. A row naming one place twice is left out, as that tool did."""
+    if path.endswith(".json"):
+        with open(path, encoding="utf-8") as f:
+            return {str(p): [(str(c), "") for c in cs if str(c) != str(p)] for p, cs in json.load(f).items()}
+    out = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            cols = line.rstrip("\n").split("\t")
+            if len(cols) >= 2 and cols[0] != cols[1]:
+                out.setdefault(cols[0], []).append((cols[1], cols[2] if len(cols) > 2 else ""))
+    return out
+
+
+def hierarchy_relations(path):
+    """{row type, lower case: HOnK relation} from the GeoNames mapping file; an untyped row and any type the file does
+    not list keep the hierarchy's parent-child meaning, partOf."""
+    if not path:
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return {label.lower(): m["rel"] for label, m in json.load(f).items()}
+
+
 class GeoNamesLoader(AbstractLoader):
     def __init__(self, builder):
         super().__init__(builder)
@@ -83,9 +109,8 @@ class GeoNamesLoader(AbstractLoader):
 
     def parse_data(self):
         filepath = self.config['local_files']['geonames']
-        hierarchy_filepath = self.config['local_files']['geonames_hierarchy']
-        with open(hierarchy_filepath, 'r') as f:
-            hierarchy = json.load(f)
+        hierarchy = read_hierarchy(self.config['local_files']['geonames_hierarchy'])
+        self.hierarchy_relations = hierarchy_relations(self.config['local_files'].get('geonames_edge_mappings_file'))
 
         needed_ids = set()
         if self.mode == 'graph' or not self.geonames_data_exists:
@@ -93,7 +118,7 @@ class GeoNamesLoader(AbstractLoader):
 
             for parent, children in hierarchy.items():
                 needed_ids.add(str(parent))
-                needed_ids.update(str(child) for child in children)
+                needed_ids.update(str(child) for child, _ in children)
 
             f = open(filepath, 'r')
             reader = csv.reader(f, delimiter='\t')
@@ -165,7 +190,11 @@ class GeoNamesLoader(AbstractLoader):
                     if parent and parent in self.id_term_map:
                         parent_term, parent_pos = self.id_term_map[parent]
                         parent_db_id = self.get_or_create_concept(parent_term, parent_pos, cursor, sense=parent)
-                        for child in children:
+                        for child, row_type in children:
+                            # The row's type, GeoNames' relation label: not every row is a part of its parent (51
+                            # countries 'member of the commonwealth', a hotel 'identical' to a restaurant, an airport
+                            # 'serving' a city); up to v1.6.0 the type was dropped and every row was partOf.
+                            relation = self.hierarchy_relations.get(row_type.lower(), "partOf")
                             child = self.check_id(str(child))
                             if child and child in self.id_term_map:
                                 child_term, child_pos = self.id_term_map[child]
@@ -183,7 +212,7 @@ class GeoNamesLoader(AbstractLoader):
                                         'pos': parent_pos,
                                         'sense': parent
                                     },
-                                    "partOf",
+                                    relation,
                                     1, cursor)
 
             if self.mode == 'db':

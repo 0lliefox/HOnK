@@ -12,6 +12,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.p
 
 from knowledge_bases.geonames_loader import GeoNamesLoader  # noqa: E402
 
+MAPPINGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "supporting_files", "mappings",
+                        "geonames_edge_mappings.json")
+
 
 def _place(geonameid, name, feature_class, feature_code, country="GB"):
     """A row of the place file (allCountries), the columns the loader reads filled."""
@@ -24,9 +27,14 @@ def _load(places, hierarchy, feature_map=None, alternates=None):
     d = tempfile.mkdtemp()
     with open(os.path.join(d, "places.csv"), "w", encoding="utf-8") as f:
         f.write("".join(places))
-    hierarchy_path = os.path.join(d, "hierarchy.json")
-    with open(hierarchy_path, "w") as f:
-        json.dump(hierarchy, f)
+    if isinstance(hierarchy, dict):                           # v1.5.0's hierarchy.json: {parent: [children]}
+        hierarchy_path = os.path.join(d, "hierarchy.json")
+        with open(hierarchy_path, "w") as f:
+            json.dump(hierarchy, f)
+    else:                                                     # GeoNames' hierarchy.txt rows: (parent, child, type)
+        hierarchy_path = os.path.join(d, "hierarchy.txt")
+        with open(hierarchy_path, "w", encoding="utf-8") as f:
+            f.write("".join("\t".join(row) + "\n" for row in hierarchy))
     concepts, relations = {}, []
 
     def add_concept(term, pos, sense=None):
@@ -36,7 +44,8 @@ def _load(places, hierarchy, feature_map=None, alternates=None):
         relations.append((s_sense, rel, o_sense))
 
     loader = GeoNamesLoader.__new__(GeoNamesLoader)          # skip __init__: no database, no shared files
-    loader.config = {"local_files": {"geonames": os.path.join(d, "places.csv"), "geonames_hierarchy": hierarchy_path},
+    loader.config = {"local_files": {"geonames": os.path.join(d, "places.csv"), "geonames_hierarchy": hierarchy_path,
+                                     "geonames_edge_mappings_file": MAPPINGS},
                      "general": {"verbose": False}}
     loader.mode, loader.verbose, loader.source = "graph", False, "GeoNames"
     loader.geonames_data_exists, loader.id_term_map, loader.map_cache_filepath = False, {}, os.path.join(d, "m.pkl")
@@ -103,3 +112,34 @@ def test_fac_is_declared_beside_gpe_and_loc():
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "supporting_files", "mappings",
                            "ontology_classes.json")) as f:
         assert set(json.load(f)["Dimensions"]["classes"]) == {"LOC", "GPE", "FAC"}
+
+
+def test_a_hierarchy_row_is_read_as_its_type_says():
+    """GeoNames' hierarchy.txt gives each parent-child row a type: ADM for the administrative hierarchy, or a label
+    entered by users (often none). v1.5.0's hierarchy.json, made from it by tools/create_geoname_files.py, dropped the
+    type and every row became partOf: Belize and 50 other countries partOf the Commonwealth of Nations ('member of the
+    commonwealth'), a hotel partOf the restaurant it is ('identical'), an airport partOf the city it serves ('serving').
+    v1.6.0 has no memberOf, so membership is relatedTo."""
+    places = [_place(3582678, "Belize", "A", "PCLI", "BZ"), _place(8505032, "Commonwealth of Nations", "L", "RGNE", ""),
+              _place(3582302, "Belize District", "A", "ADM1", "BZ"), _place(3582300, "Belize City", "P", "PPLA", "BZ"),
+              _place(1, "Hotel U Rausu", "S", "HTL", "CZ"), _place(2, "Restaurace U Rausu", "S", "REST", "CZ"),
+              _place(2643743, "London", "P", "PPLC"), _place(2647216, "Heathrow Airport", "S", "AIRP")]
+    rows = [("8505032", "3582678", "member of the commonwealth"), ("3582678", "3582302", "ADM"),
+            ("3582302", "3582300", ""), ("2", "1", "identical"), ("2643743", "2647216", "serving"),
+            ("3582300", "3582300", "")]                                          # a row naming one place twice: none
+    _, relations = _load(places, rows)
+    assert sorted(relations) == sorted([("3582678", "relatedTo", "8505032"), ("3582302", "partOf", "3582678"),
+                                        ("3582300", "partOf", "3582302"), ("1", "eq", "2"),
+                                        ("2647216", "relatedTo", "2643743")])
+
+
+def test_every_type_in_v150s_hierarchy_file_is_mapped():
+    with open(MAPPINGS, encoding="utf-8") as f:
+        mapped = {k.lower() for k in json.load(f)}
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "supporting_files", "kb", "GeoNames",
+                        "hierarchy.txt")
+    if not os.path.exists(path):
+        return                                                               # the data file is not in every checkout
+    with open(path, encoding="utf-8") as f:
+        types = {line.rstrip("\n").split("\t")[2].lower() for line in f}
+    assert types <= mapped

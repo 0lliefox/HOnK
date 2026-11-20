@@ -50,7 +50,9 @@ local_files:
   parmenides: 'supporting_files/parmenides'
 
   geonames: 'supporting_files/kb/GeoNames/all_countries.csv'
-  geonames_hierarchy: 'supporting_files/kb/GeoNames/hierarchy.json'
+  # GeoNames' hierarchy.txt as v1.5.0's hierarchy.json was made from it (the HOnK archive's copy), with each row's type
+  geonames_hierarchy: 'supporting_files/kb/GeoNames/hierarchy.txt'
+  geonames_edge_mappings_file: 'supporting_files/mappings/geonames_edge_mappings.json'
   geonames_feature_codes: 'supporting_files/kb/GeoNames/feature_map.json'
   geonames_links: 'supporting_files/kb/GeoNames/geo_links.json'
 
