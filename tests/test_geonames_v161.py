@@ -40,7 +40,7 @@ def _load(places, hierarchy, feature_map=None, alternates=None):
     def add_concept(term, pos, sense=None):
         concepts[sense] = (term, pos)
 
-    def add_relation(s, o, rel, weight, s_pos, o_pos, s_sense, o_sense):
+    def add_relation(s, o, rel, weight, s_pos, o_pos, s_sense, o_sense, source=None):
         relations.append((s_sense, rel, o_sense))
 
     loader = GeoNamesLoader.__new__(GeoNamesLoader)          # skip __init__: no database, no shared files

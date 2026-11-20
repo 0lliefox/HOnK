@@ -71,11 +71,12 @@ class _Conn:
 class _Recorder:
     def __init__(self):
         self.relations, self.calls, self.g = [], [], None
+        self.merged_statements = {}
 
     def add_concept_to_graph(self, *args, **kwargs):
         pass
 
-    def add_relation_to_graph(self, start_id, end_id, rel_type, weight):
+    def add_relation_to_graph(self, start_id, end_id, rel_type, weight, source=None):
         self.relations.append((start_id, end_id, rel_type))
 
     def add_property_to_graph(self, *args, **kwargs):

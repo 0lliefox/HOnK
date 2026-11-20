@@ -1,5 +1,6 @@
 import json
 from abc import ABC, abstractmethod
+from collections import Counter
 
 class GraphManager(ABC):
     # Base relations (after mapping) whose same-label endpoints are always
@@ -56,6 +57,8 @@ class GraphManager(ABC):
 
         self.id_to_uri = {}
         self.annotation_property_list = {}
+        self.stated = {}                    # (subject, relation, negated, object, source) -> (weight, instance)
+        self.merged_statements = Counter()  # statements of a fact a source had already stated, by source; logged
         self.prop_id = {}
         # Normalisation mode: 'full' (HOnK POS+edge mappings), 'raw' (no mappings),
         # 'canonicalise' (lowercase+lemma only). Falls back to the legacy
@@ -103,8 +106,26 @@ class GraphManager(ABC):
 
     @abstractmethod
     def add_relation_to_graph(self, start_id, end_id, rel_type, weight, source_pos=None, target_pos=None,
-                              start_sense=None, end_sense=None):
+                              start_sense=None, end_sense=None, source=None):
         pass
+
+    def held_statement(self, s, rel, is_negated, o, weight, source):
+        """One statement per fact and source (B1): the (fact key, held (weight, instance)) of a statement *source* makes
+        of *s rel o*, or None for the key when nothing is to be written. A node's IRI is its term and sense, so two of a
+        source's concepts can be one node: ConceptNet's /c/en/chair and /c/en/chair/n each state "chair RelatedTo
+        seat" (weights 1 and 6.779), and up to v1.6.0, and in v1.6.1 until 21 Nov 2026, each was a statement of its own:
+        7,589 facts twice in the release build, all ConceptNet's. The fact keeps the larger weight; the statement it
+        replaces is the caller's to remove. Different sources' statements of one fact stay apart: they corroborate (as
+        release/v2.0.0, aa39306)."""
+        if source is None or s == o:
+            return None, None
+        fact = (s, rel, bool(is_negated), o, source)
+        held = self.stated.get(fact)
+        if held is not None:
+            self.merged_statements[source] += 1
+            if weight <= held[0]:
+                return None, held
+        return fact, held
 
     @abstractmethod
     def add_property_to_graph(self, c_type, c_value, term=None, cid=None, sense=None):

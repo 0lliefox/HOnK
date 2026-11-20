@@ -33,7 +33,7 @@ def _relations():
     loader.normalise_data = lambda term, pos: (term, pos)
     loader.graph_manager = SimpleNamespace(
         add_concept_to_graph=lambda term, pos, sense=None: None,
-        add_relation_to_graph=lambda s, o, rel, w, s_pos, o_pos, s_sense, o_sense: statements.append(
+        add_relation_to_graph=lambda s, o, rel, w, s_pos, o_pos, s_sense, o_sense, source=None: statements.append(
             ((s, s_pos), rel, (o, o_pos))))
     loader.create_relations(loader.list_files('/relations'), None)
     return statements
@@ -72,7 +72,7 @@ def test_named_stations_streets_and_car_parks_are_facilities():
     loader.normalise_data = lambda term, pos: (term, pos)
     loader.graph_manager = SimpleNamespace(
         add_concept_to_graph=lambda term, pos, sense=None: concepts.add((term, pos)),
-        add_relation_to_graph=lambda *a: None, add_property_to_graph=lambda *a, **k: None)
+        add_relation_to_graph=lambda *a, **k: None, add_property_to_graph=lambda *a, **k: None)
     loader.store_data(loader.parse_data())
     assert ('Haymarket', 'FAC') in concepts and ('Fenkle Street', 'FAC') in concepts
     assert ('Northumberland Park Car Park', 'FAC') in concepts and ('Newcastle Bus Station', 'FAC') in concepts

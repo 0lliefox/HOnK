@@ -124,7 +124,8 @@ class AbstractLoader(ABC):
             if start_term != end_term or start_sense != end_sense \
                     or (self.builder.should_cluster and start_pos != end_pos):
                 self.graph_manager.add_relation_to_graph(
-                    start_term, end_term, rel_type, weight, start_pos, end_pos, start_sense, end_sense)
+                    start_term, end_term, rel_type, weight, start_pos, end_pos, start_sense, end_sense,
+                    source=self.source)
 
     def add_property(self, concept, c_type, c_value, cursor):
         if self.mode == 'db':

@@ -32,7 +32,7 @@ def _load(entries):
         lemma_mappings=classes['MetaGrammaticalFunction']['classes']['GrammaticalFunction']['classes'],
         normalise_pos=True, normalisation_mode='full', full_mappings=pos_map,
         add_concept_to_graph=lambda term, pos, sense=None: concepts.add((term, pos)),
-        add_relation_to_graph=lambda s, o, rel, w, s_pos, o_pos, s_sense, o_sense: relations.append((s, rel, o, o_pos)),
+        add_relation_to_graph=lambda s, o, rel, w, s_pos, o_pos, s_sense, o_sense, source=None: relations.append((s, rel, o, o_pos)),
         add_property_to_graph=lambda c_type, c_value, term=None, sense=None: properties.add((term, c_type)))
     loader = WiktionaryLoader.__new__(WiktionaryLoader)       # skip __init__: no builder, no database
     loader.config = {'general': {'language': 'en', 'verbose': False},

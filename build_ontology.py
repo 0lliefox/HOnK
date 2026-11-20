@@ -256,7 +256,10 @@ class OntologyBuilder:
             with self.conn.cursor(name='relations') as cursor:
                 cursor.execute("SELECT start_concept_id, end_concept_id, relation_type, weight, source FROM relations")
                 for start_id, end_id, rel_type, weight, source in tqdm(cursor, desc="Processing relations", disable=not self.verbose):
-                    self.graph_manager.add_relation_to_graph(start_id, end_id, rel_type, weight)
+                    self.graph_manager.add_relation_to_graph(start_id, end_id, rel_type, weight, source=source)
+            logging.info(f"Statements of a fact a source had already stated, merged into it: "
+                         f"{sum(self.graph_manager.merged_statements.values())} "
+                         f"{dict(sorted(self.graph_manager.merged_statements.items()))}")
         else:
             cluster_to_concepts_map = defaultdict(list)
             chunk_size = 10000

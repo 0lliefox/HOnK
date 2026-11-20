@@ -28,7 +28,7 @@ def _load(rows, names=None):
     statements = []
     graph = SimpleNamespace(
         add_concept_to_graph=lambda term, pos, sense=None: None,
-        add_relation_to_graph=lambda s, o, rel, weight, s_pos, o_pos, s_sense, o_sense:
+        add_relation_to_graph=lambda s, o, rel, weight, s_pos, o_pos, s_sense, o_sense, source=None:
         statements.append(((s, s_pos, s_sense), rel, (o, o_pos, o_sense), weight)))
     loader = ConceptNetLoader.__new__(ConceptNetLoader)
     loader.graph_manager, loader.mode, loader.verbose, loader.source = graph, "graph", False, "ConceptNet"

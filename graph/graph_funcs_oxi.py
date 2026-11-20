@@ -173,7 +173,7 @@ class OxiGraphManager(GraphManager):
 
     @timer(log=False, threaded=False, independent=False, memory=False)
     def add_relation_to_graph(self, start_id, end_id, rel_type, weight, source_pos=None, target_pos=None,
-                              start_sense=None, end_sense=None):
+                              start_sense=None, end_sense=None, source=None):
         try:
             start_uri, end_uri = self.id_to_uri[start_id], self.id_to_uri[end_id]
         except KeyError:
@@ -199,6 +199,10 @@ class OxiGraphManager(GraphManager):
 
         final_source_pos, final_target_pos = (target_pos, source_pos) if swap else (source_pos, target_pos)
         weight = float(weight)
+        s, t = (end_uri, start_uri) if swap else (start_uri, end_uri)
+        fact, held = self.held_statement(s, rel, is_negated, t, weight, source)
+        if held is not None and fact is None:
+            return                         # the source already states this fact, at a weight as large
 
         sub_property_list = {'rel': rel, 'is_negated': is_negated, 'weight': weight}
         if self.mode == 'graph' and self.should_cluster:
@@ -242,7 +246,10 @@ class OxiGraphManager(GraphManager):
                 self.cross_pos_hints.append((start_uri, rel_uri, final_source_pos, final_target_pos))
             return
 
-        s, t = (end_uri, start_uri) if swap else (start_uri, end_uri)
+        if held is not None:
+            self.g.remove(Quad(s, held[1], t, DefaultGraph()))
+        if fact is not None:
+            self.stated[fact] = (weight, rel_uri)
         self.g.add(Quad(s, rel_uri, t, DefaultGraph()))
 
     @timer(log=False, threaded=False, independent=False, memory=False)
