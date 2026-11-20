@@ -167,30 +167,6 @@ class ParmenidesLoader(AbstractLoader):
                 p.create_entity(f"logrule/{ruleid}", "LogicalRewritingRule", **dres)
                 ruleid += 1
 
-        extra_path = f"{config['local_files']['parmenides']}/extra_entities.json"
-        try:
-            with open(extra_path, 'r') as f:
-                extra = json.load(f)
-                for conc in extra.get('concepts', []):
-                    kwargs = {k: v for k, v in conc.items() if k not in ['full_name', 'type_val', 'entity_name', 'hasAdjective', 'entryPoint', 'subject', 'd_object', 'composite_with', 'comment']}
-                    p.create_concept(
-                        full_name=conc.get('full_name'),
-                        type_val=conc.get('type_val'),
-                        entity_name=conc.get('entity_name'),
-                        hasAdjective=conc.get('hasAdjective'),
-                        entryPoint=conc.get('entryPoint'),
-                        subject=conc.get('subject'),
-                        d_object=conc.get('d_object'),
-                        composite_with=conc.get('composite_with'),
-                        comment=conc.get('comment'),
-                        **kwargs
-                    )
-                for rel in extra.get('relationships', []):
-                    p.create_relationship_instance(
-                        src=rel.get('src'),
-                        rel=rel.get('rel'),
-                        dst=rel.get('dst'),
-                        refl=rel.get('refl', False)
-                    )
-        except Exception as e:
-            logging.error(f"Could not load extra entities: {e}")
+        # The first LaSSI paper's entities (extra_entities.json) never loaded in any build up to v1.6.0: the writer
+        # asserted on its first entry's list-typed class, and the error was logged and skipped. Their content loads as
+        # Parmenides relations (relations/city_centres.txt, traffic_and_crowds.txt, parts_and_kinds.txt).

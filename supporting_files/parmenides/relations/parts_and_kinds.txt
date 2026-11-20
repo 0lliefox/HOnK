@@ -1,0 +1,5 @@
+(front^(Noun))-[partOf]->(letter^(Noun))
+(corner^(Noun))-[partOf]->(street^(Noun))
+(phase^(Noun))-[partOf]->(cell division^(Noun))
+(surface^(Noun))-[partOf]->(object^(Noun))
+(chess^(Noun))-[isA]->(game^(Noun))
