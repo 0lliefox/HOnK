@@ -154,7 +154,7 @@
     "isPrototypical": true,
     "alwaysOmit": false,
     "canOmit": false,
-    "abbreviationOf": "@"
+    "abbreviationOf": "at"
   },
   "atop": {
     "isPrototypical": true,
@@ -446,7 +446,7 @@
     "isPrototypical": true,
     "alwaysOmit": false,
     "canOmit": false,
-    "alternativeOf": "nearest",
+    "alternativeOf": "near",
     "superlative": true
   },
   "next": {
@@ -675,7 +675,7 @@
     "isPrototypical": true,
     "alwaysOmit": false,
     "canOmit": false,
-    "abbreviationOf": "t'"
+    "abbreviationOf": "to"
   },
   "2": {
     "isPrototypical": true,
@@ -792,7 +792,7 @@
     "isPrototypical": true,
     "alwaysOmit": false,
     "canOmit": false,
-    "abbreviationOf": "about"
+    "abbreviationOf": "with"
   },
   "within": {
     "isPrototypical": true,
