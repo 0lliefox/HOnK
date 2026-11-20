@@ -1,5 +1,6 @@
 import logging
 import re
+from collections import defaultdict
 from functools import lru_cache
 from urllib.parse import quote
 from tqdm import tqdm
@@ -261,37 +262,75 @@ class OxiGraphManager(GraphManager):
     def add_url_to_graph(self, concept_uri, url, pos):
         self.g.add(Quad(concept_uri, self.ns.hasURL, pyoxi_literal(f"{url}=={pos}"), DefaultGraph()))
 
+    def _class_and_subclasses(self, g, class_node):
+        """*class_node* and every class below it in the hierarchy (rdfs:subClassOf, transitively)."""
+        seen, todo, found = {class_node.value}, [class_node], [class_node]
+        while todo:
+            for q in list(g.quads_for_pattern(None, OXI_RDFS_SUBCLASSOF, todo.pop())):
+                if q.subject.value not in seen:
+                    seen.add(q.subject.value)
+                    found.append(q.subject)
+                    todo.append(q.subject)
+        return found
+
     def add_pos_tag_classes(self, g):
+        """Each node's Penn tags: a tag goes to every node of its class or of a class below it (a node typed
+        UncomparableAdjective is an Adjective, so JJ) that meets one of the tag's conditions there: all of its
+        "properties", one of its "anyOf", none of its "without", and none of the classes it excepts (DT: Determiner,
+        except Number, which is CD). A base form is a word without inflection (NN: a Noun without "plural"); a class
+        may give several conditions (VBP: a base form, or a present form not third-person singular). A tag with
+        "words" goes to the nodes labelled with them, whatever their class (TO: "to").
+
+        Up to v1.6.0 a tag went only to nodes typed with its exact class (about 20,590 adjectives typed only with a
+        finer class had no JJ), could only require properties, which only inflected forms carry (dog had no NN, walk no
+        VB, walks was VB), and some tags named the wrong class: TO went to every preposition (when, of), POS to the
+        possessive determiners, CD to 2 nodes and DT to the numbers."""
         logging.info("Adding POS tag classes (Oxigraph)")
         g.add(Quad(self.ns['POSTag'], OXI_RDF_TYPE, OXI_OWL_CLASS, DefaultGraph()))
-
-        new_triples = set()
-        for pos_tag, mapping in tqdm(self.pos_tag_mappings.items(), desc="Processing POS tagging"):
+        tags_of_class, tags_of_word = defaultdict(list), defaultdict(list)
+        for pos_tag, mapping in self.pos_tag_mappings.items():
             pos_uri = self.get_safe_uri(pos_tag)
             g.add(Quad(pos_uri, OXI_RDFS_SUBCLASSOF, self.ns['POSTag'], DefaultGraph()))
+            for class_name, conditions in mapping.get("classes", {}).items():
+                for condition in (conditions if isinstance(conditions, list) else [conditions]):
+                    props = lambda key: [self.get_safe_uri(p) for p in condition.get(key, ())]
+                    tags_of_class[class_name].append(
+                        (pos_uri, props("properties"), props("anyOf"), props("without"),
+                         tuple(condition.get("except", ()))))
+            for word in mapping.get("words", ()):
+                tags_of_word[word].append(pos_uri)
 
-            if "classes" not in mapping:
-                continue
+        memo = {}
 
-            for class_name, class_details in mapping["classes"].items():
-                class_uri = self.ns[class_name]
-                required_properties = [self.get_safe_uri(prop) for prop in class_details.get("properties", [])]
+        def members(class_name):
+            if class_name not in memo:
+                memo[class_name] = {q.subject.value for c in self._class_and_subclasses(g, self.ns[class_name])
+                                    for q in g.quads_for_pattern(None, OXI_RDF_TYPE, c)}
+            return memo[class_name]
 
-                candidate_subjects = [quad.subject for quad in g.quads_for_pattern(None, OXI_RDF_TYPE, class_uri)]
-                for subject_uri in candidate_subjects:
-                    has_all_properties = True
-                    for prop_uri in required_properties:
-                        match_found = False
-                        for quad in g.quads_for_pattern(subject_uri, prop_uri, None):
-                            if isinstance(quad.object, OxiLiteral) and quad.object.value.lower() in ('true', '1'):
-                                match_found = True
-                                break
-                        if not match_found:
-                            has_all_properties = False
-                            break
+        def holds(node, prop, held):
+            if prop.value not in held:
+                held[prop.value] = any(isinstance(q.object, OxiLiteral) and q.object.value.lower() in ('true', '1')
+                                       for q in g.quads_for_pattern(node, prop, None))
+            return held[prop.value]
 
-                    if has_all_properties:
-                        new_triples.add((subject_uri, OXI_RDF_TYPE, pos_uri))
+        new_triples = set()
+        for class_name, tags in tqdm(tags_of_class.items(), desc="Processing POS tagging"):
+            nodes = {q.subject.value: q.subject for c in self._class_and_subclasses(g, self.ns[class_name])
+                     for q in g.quads_for_pattern(None, OXI_RDF_TYPE, c)}
+            for value, node in nodes.items():
+                held = {}
+                for pos_uri, required, any_of, without, excepted in tags:
+                    if any(value in members(c) for c in excepted):
+                        continue
+                    if (all(holds(node, p, held) for p in required)
+                            and (not any_of or any(holds(node, p, held) for p in any_of))
+                            and not any(holds(node, p, held) for p in without)):
+                        new_triples.add((node, OXI_RDF_TYPE, pos_uri))
+        for word, pos_uris in tags_of_word.items():
+            for q in list(g.quads_for_pattern(None, OXI_RDFS_LABEL, OxiLiteral(word, datatype=OXI_XSD_STRING))):
+                for pos_uri in pos_uris:
+                    new_triples.add((q.subject, OXI_RDF_TYPE, pos_uri))
 
         logging.info(f"Identified {len(new_triples)} new POS tag classifications to add.")
         for s, p, o in new_triples:

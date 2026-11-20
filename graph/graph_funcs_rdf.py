@@ -1,5 +1,6 @@
 import logging
 import re
+from collections import defaultdict
 from functools import lru_cache
 from urllib.parse import quote
 from tqdm import tqdm
@@ -210,32 +211,74 @@ class RDFGraphManager(GraphManager):
     def add_url_to_graph(self, concept_uri, url, pos):
         self.g.add((concept_uri, self.ns.hasURL, RDFLiteral(f"{url}=={pos}")))
 
+    def _class_and_subclasses(self, g, class_node):
+        """*class_node* and every class below it in the hierarchy (rdfs:subClassOf, transitively)."""
+        seen, todo, found = {class_node}, [class_node], [class_node]
+        while todo:
+            for sub in list(g.subjects(RDFS.subClassOf, todo.pop())):
+                if sub not in seen:
+                    seen.add(sub)
+                    found.append(sub)
+                    todo.append(sub)
+        return found
+
     def add_pos_tag_classes(self, g):
+        """Each node's Penn tags: a tag goes to every node of its class or of a class below it (a node typed
+        UncomparableAdjective is an Adjective, so JJ) that meets one of the tag's conditions there: all of its
+        "properties", one of its "anyOf", none of its "without", and none of the classes it excepts (DT: Determiner,
+        except Number, which is CD). A base form is a word without inflection (NN: a Noun without "plural"); a class
+        may give several conditions (VBP: a base form, or a present form not third-person singular). A tag with
+        "words" goes to the nodes labelled with them, whatever their class (TO: "to").
+
+        Up to v1.6.0 a tag went only to nodes typed with its exact class (about 20,590 adjectives typed only with a
+        finer class had no JJ), could only require properties, which only inflected forms carry (dog had no NN, walk no
+        VB, walks was VB), and some tags named the wrong class: TO went to every preposition (when, of), POS to the
+        possessive determiners, CD to 2 nodes and DT to the numbers."""
         logging.info("Adding POS tag classes (RDFLib)")
         g.add((self.ns['POSTag'], RDF.type, OWL.Class))
-
-        new_triples = set()
-        for pos_tag, mapping in tqdm(self.pos_tag_mappings.items(), desc="Processing POS tagging"):
+        tags_of_class, tags_of_word = defaultdict(list), defaultdict(list)
+        for pos_tag, mapping in self.pos_tag_mappings.items():
             pos_uri = self.get_safe_uri(pos_tag)
             g.add((pos_uri, RDFS.subClassOf, self.ns['POSTag']))
+            for class_name, conditions in mapping.get("classes", {}).items():
+                for condition in (conditions if isinstance(conditions, list) else [conditions]):
+                    props = lambda key: [self.get_safe_uri(p) for p in condition.get(key, ())]
+                    tags_of_class[class_name].append(
+                        (pos_uri, props("properties"), props("anyOf"), props("without"),
+                         tuple(condition.get("except", ()))))
+            for word in mapping.get("words", ()):
+                tags_of_word[word].append(pos_uri)
 
-            if "classes" not in mapping:
-                continue
+        memo = {}
 
-            for class_name, class_details in mapping["classes"].items():
-                class_uri = self.ns[class_name]
-                required_property_uris = [(self.get_safe_uri(prop), RDFLiteral(True)) for prop in
-                                          class_details.get("properties", [])]
+        def members(class_name):
+            if class_name not in memo:
+                memo[class_name] = {s for c in self._class_and_subclasses(g, self.ns[class_name])
+                                    for s in g.subjects(RDF.type, c)}
+            return memo[class_name]
 
-                candidate_subjects = g.subjects(RDF.type, class_uri)
-                for subject_uri in candidate_subjects:
-                    has_all_properties = all(
-                        (subject_uri, prop_uri, prop_val) in g
-                        for prop_uri, prop_val in required_property_uris
-                    )
+        def holds(node, prop, held):
+            if prop not in held:
+                held[prop] = any(isinstance(o, RDFLiteral) and str(o).lower() in ('true', '1')
+                                 for o in g.objects(node, prop))
+            return held[prop]
 
-                    if has_all_properties:
-                        new_triples.add((subject_uri, RDF.type, pos_uri))
+        new_triples = set()
+        for class_name, tags in tqdm(tags_of_class.items(), desc="Processing POS tagging"):
+            nodes = {s for c in self._class_and_subclasses(g, self.ns[class_name]) for s in g.subjects(RDF.type, c)}
+            for node in nodes:
+                held = {}
+                for pos_uri, required, any_of, without, excepted in tags:
+                    if any(node in members(c) for c in excepted):
+                        continue
+                    if (all(holds(node, p, held) for p in required)
+                            and (not any_of or any(holds(node, p, held) for p in any_of))
+                            and not any(holds(node, p, held) for p in without)):
+                        new_triples.add((node, RDF.type, pos_uri))
+        for word, pos_uris in tags_of_word.items():
+            for node in list(g.subjects(RDFS.label, RDFLiteral(word, datatype=XSD.string))):
+                for pos_uri in pos_uris:
+                    new_triples.add((node, RDF.type, pos_uri))
 
         logging.info(f"Identified {len(new_triples)} new POS tag classifications to add.")
         for triple in new_triples:

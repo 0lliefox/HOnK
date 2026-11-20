@@ -8,13 +8,13 @@
   "CD": {
     "__name": "Cardinal Number",
     "classes": {
-      "CardinalNumber": {}
+      "Number": {}
     }
   },
   "DT": {
     "__name": "Determiner",
     "classes": {
-      "Determiner": {}
+      "Determiner": {"except": ["Number", "PossessiveDeterminer", "WHDeterminer"]}
     }
   },
   "EX": {
@@ -33,7 +33,7 @@
   "JJ": {
     "__name": "Adjective",
     "classes": {
-      "Adjective": {}
+      "Adjective": {"without": ["comparative", "superlative"]}
     }
   },
   "JJR": {
@@ -64,25 +64,19 @@
   "NN": {
     "__name": "Noun, singular or mass",
     "classes": {
-      "Noun": {
-        "properties": ["singular"]
-      }
+      "Noun": {"without": ["plural"], "except": ["ProperNoun"]}
     }
   },
   "NNS": {
     "__name": "Noun, plural",
     "classes": {
-      "Noun": {
-        "properties": ["plural"]
-      }
+      "Noun": {"properties": ["plural"], "except": ["ProperNoun"]}
     }
   },
   "NNP": {
     "__name": "Proper Noun, singular",
     "classes": {
-      "ProperNoun": {
-        "properties": ["singular"]
-      }
+      "ProperNoun": {"without": ["plural"]}
     }
   },
   "NNPS": {
@@ -101,26 +95,26 @@
   },
   "POS": {
     "__name": "Possessive ending",
-    "classes": {
-      "PossessiveDeterminer": {}
-    }
+    "__note": "The ending 's, a token no HOnK word is: no class. Until 16 Nov 2026 it tagged the possessive determiners.",
+    "classes": {}
   },
   "PRP": {
     "__name": "Personal pronoun",
     "classes": {
-      "PersonalPronoun": {}
+      "PersonalPronoun": {},
+      "PossessivePronoun": {}
     }
   },
   "PRP$": {
-    "__name": "Possessive pronoun",
+    "__name": "Possessive pronoun (Penn's name for the possessive determiners: my, your, its, our, their)",
     "classes": {
-      "PossessivePronoun": {}
+      "PossessiveDeterminer": {}
     }
   },
   "RB": {
     "__name": "Adverb",
     "classes": {
-      "Adverb": {}
+      "Adverb": {"without": ["comparative", "superlative"]}
     }
   },
   "RBR": {
@@ -153,9 +147,7 @@
   },
   "TO": {
     "__name": "to",
-    "classes": {
-      "Preposition": {}
-    }
+    "words": ["to"]
   },
   "UH": {
     "__name": "Interjection",
@@ -166,9 +158,7 @@
   "VB": {
     "__name": "Verb, base form",
     "classes": {
-      "Verb": {
-        "properties": ["present"]
-      }
+      "Verb": {"without": ["present", "past", "third-person", "gerund", "participle", "past participle", "present participle"], "except": ["ModalVerb"]}
     }
   },
   "VBD": {
@@ -182,9 +172,7 @@
   "VBG": {
     "__name": "Verb, gerund or present participle",
     "classes": {
-      "Verb": {
-        "properties": ["gerund", "present participle"]
-      }
+      "Verb": {"anyOf": ["gerund", "present participle"]}
     }
   },
   "VBN": {
@@ -198,17 +186,14 @@
   "VBP": {
     "__name": "Verb, non-3rd person singular present",
     "classes": {
-      "Verb": {
-        "properties": ["singular", "present"]
-      }
+      "Verb": [{"without": ["present", "past", "third-person", "gerund", "participle", "past participle", "present participle"], "except": ["ModalVerb"]},
+               {"properties": ["present"], "without": ["third-person"], "except": ["ModalVerb"]}]
     }
   },
   "VBZ": {
     "__name": "Verb, 3rd person singular present",
     "classes": {
-      "Verb": {
-        "properties": ["singular", "present", "third-person"]
-      }
+      "Verb": {"properties": ["present", "third-person"]}
     }
   },
   "WDT": {
@@ -226,7 +211,7 @@
   "WP$": {
     "__name": "Possessive wh-pronoun",
     "classes": {
-      "WHPossessivePronoun": {}
+      "PossessiveWHPronoun": {}
     }
   },
   "WRB": {
