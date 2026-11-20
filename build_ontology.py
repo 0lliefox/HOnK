@@ -77,6 +77,26 @@ class OntologyBuilder:
             logging.error(f"Database connection error: {e}")
             raise
 
+    # The table that marks a database as one a HOnK build created (not in tables_to_delete, so clearing keeps it).
+    BUILD_MARKER = "honk_build_database"
+
+    def _refuse_to_clear_a_database_not_built_here(self, cursor, tables):
+        """Clearing drops or empties the build's tables. Refuse if any of them exists in a database that no HOnK build
+        created (no BUILD_MARKER table): a shared or reference database (ontology_db, a copy of it) is never cleared
+        by a build pointed at it by mistake, whatever the config says. A new, empty database is fine."""
+        cursor.execute("SELECT to_regclass(%s) IS NOT NULL", [self.BUILD_MARKER])
+        if cursor.fetchone()[0]:
+            return
+        present = []
+        for table in tables:
+            cursor.execute("SELECT to_regclass(%s) IS NOT NULL", [table])
+            if cursor.fetchone()[0]:
+                present.append(table)
+        if present:
+            raise RuntimeError(
+                f"Refusing to clear database '{self.db_params['dbname']}': it has tables {present} but was not created "
+                f"by a HOnK build (no {self.BUILD_MARKER} table). Point the build at its own database.")
+
     def _setup_database(self):
         with self.conn.cursor() as cursor:
             try:
@@ -90,6 +110,7 @@ class OntologyBuilder:
                     
                     tables_to_delete = self.config['db_config']['tables_to_delete']
                     sources_to_delete = self.config['db_config']['source_to_delete']
+                    self._refuse_to_clear_a_database_not_built_here(cursor, tables_to_delete)
 
                     if not sources_to_delete:
                         logging.info(f"Clearing existing tables ({', '.join(tables_to_delete)}) for all sources")
@@ -191,6 +212,11 @@ class OntologyBuilder:
                     CREATE INDEX IF NOT EXISTS idx_relations_type ON relations(relation_type);
                 ''')
 
+                # Mark this database as one a HOnK build created, so that it, and only such a database, may be
+                # cleared by a later build (see _refuse_to_clear_a_database_not_built_here).
+                cursor.execute(f"CREATE TABLE IF NOT EXISTS {self.BUILD_MARKER} "
+                               "(created TIMESTAMPTZ NOT NULL DEFAULT now())")
+                cursor.execute(f"INSERT INTO {self.BUILD_MARKER} SELECT WHERE NOT EXISTS (SELECT 1 FROM {self.BUILD_MARKER})")
                 self.conn.commit()
                 logging.info("Database tables are set up")
             except psycopg2.Error as e:

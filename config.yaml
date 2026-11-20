@@ -1,5 +1,5 @@
 database:
-  dbname: 'ontology_db'
+  dbname: 'honk_build'   # a database for builds only: a build clears only a database a build created (BUILD_MARKER)
   user: 'fox'
   password: 'drowssap'
   host: 'localhost'
