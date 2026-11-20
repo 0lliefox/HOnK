@@ -1,6 +1,6 @@
 {
     "antonym": {"rel": "neqTo", "relNegated": false},
-    "attribute": {"rel": "hasProperty", "relNegated": false},
+    "attribute": {"rel": "relatedTo", "relNegated": false},
     "domain_member_region": {"rel": "relatedTo", "relNegated": false},
     "domain_member_category": {"rel": "relatedTo", "relNegated": false},
     "hypernym": {"rel": "isA", "relNegated": false},
