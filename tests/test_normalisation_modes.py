@@ -3,8 +3,8 @@
 Verifies that `general.normalisation` ('full' | 'raw' | 'canonicalise') drives
 ``AbstractLoader.normalise_data`` correctly:
 
-  * full          -> HOnK POS mapping applied (e.g. noun.act -> AgentNoun)
-  * raw           -> source labels kept (basic hygiene only, no mappings)
+  * full          -> HOnK POS mapping applied (e.g. noun.person -> PersonNoun)
+  * raw           -> source labels kept (surrounding white space trimmed only, no mappings)
   * canonicalise  -> lowercase + WordNet lemmatisation, no HOnK mappings
 
 These run without a database or a real graph store by faking the graph manager
@@ -36,7 +36,7 @@ class _FakeGraphManager:
         # Mapping keys are lowercased by load_mappings in the real code.
         self.full_mappings = {
             "synonym": {"rel": "eq", "relNegated": False},
-            "noun.act": "AgentNoun",
+            "noun.person": "PersonNoun",
         }
 
 
@@ -58,16 +58,16 @@ class _Loader(AbstractLoader):
 
 def test_full_mode_applies_pos_mapping():
     loader = _Loader("full")
-    term, pos = loader.normalise_data("running_dog", "noun.act")
-    assert term == "running dog"   # underscore hygiene
-    assert pos == "AgentNoun"      # POS mapped to the HOnK class
+    term, pos = loader.normalise_data(" nmod_poss ", "noun.person")
+    assert term == "nmod_poss"     # a label as its source writes it, trimmed (v1.6.1: "_" is no longer a space)
+    assert pos == "PersonNoun"     # POS mapped to the HOnK class
 
 
 def test_raw_mode_keeps_source_labels():
     loader = _Loader("raw")
-    term, pos = loader.normalise_data("running_dog", "noun.act")
-    assert term == "running dog"   # basic hygiene only
-    assert pos == "noun.act"       # NOT mapped -> isolates "more data" from "the method"
+    term, pos = loader.normalise_data(" nmod_poss ", "noun.person")
+    assert term == "nmod_poss"     # trimmed only
+    assert pos == "noun.person"    # NOT mapped -> isolates "more data" from "the method"
 
 
 def test_canonicalise_mode_lowercases():
