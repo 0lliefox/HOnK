@@ -5,7 +5,7 @@
   "adv": "Adverb",
   "adv.all": "Adverb",
   "noun.tops": "BeginningNoun",
-  "noun.act": "AgentNoun",
+  "noun.act": "Noun",
   "noun.animal": "AnimalNoun",
   "noun.artifact": "ArtifactNoun",
   "noun.attribute": "AttributeNoun",
