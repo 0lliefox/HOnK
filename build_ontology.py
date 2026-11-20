@@ -379,7 +379,8 @@ def run_process(config, run_id, benchmarking):
             clusterer.run()
 
         builder.build_graph_from_db(output_file)
-        builder.graph_manager.remove_structural_self_loops()  # Fix C
+        # No same-label filter (Fix C, v1.5.0-v1.6.0): it removed the self-loops cluster copying made, and with no
+        # copying it would delete statements sources assert between two senses or places of one name.
         builder.serialise_graph(output_file, output_file.split('.')[-1], builder.graph_manager.g)
     elif builder.mode == 'graph':
         final_g = builder.graph_manager.g
@@ -395,7 +396,6 @@ def run_process(config, run_id, benchmarking):
             final_g = clusterer.run()
 
         builder.graph_manager.add_pos_tag_classes(final_g)
-        builder.graph_manager.remove_structural_self_loops()  # Fix C
         builder.serialise_graph(output_file, output_file.split('.')[-1], final_g)
 
     benchmarking.to_csv(filename=f'benchmark_{output_file.split(".")[0]}', data_length=False, append=True)

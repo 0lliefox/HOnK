@@ -74,7 +74,7 @@ turtle_export:
   base_prefix: "honk"
 
 clustering:
-  enabled: true
+  enabled: false  # v1.6.1: clustering copied every relation of a cluster to every pair of its members
   keep_url_triples: false  # Set to true to preserve hasURL triples after clustering (e.g. for scalability tests)
 
 evaluator:
