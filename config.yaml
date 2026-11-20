@@ -76,7 +76,7 @@ local_files:
 turtle_export:
   convert: false
   normalise_pos: true
-  output_file: 'HOnK-v1-5-0.ttl'
+  output_file: 'HOnK-v1-6-1.nt'
   base_uri: "https://ofox.co.uk/honk#"
   base_prefix: "honk"
 
