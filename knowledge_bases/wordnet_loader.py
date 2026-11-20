@@ -110,7 +110,9 @@ class WordNetLoader(AbstractLoader):
 
             return synset_data
         except FileNotFoundError:
+            # A build without a configured source is not a build of HOnK: stop rather than go on without it.
             logging.error(f"WordNet file not found at '{filepath}'")
+            raise
 
     def store_data(self, synset_data):
         synset_item_to_db_id = {}
@@ -330,7 +332,9 @@ class WordNetLoader(AbstractLoader):
                         if start is not None and end is not None:
                             synset_data[start[0]]['sense_relations'].add((rel_fragment, start[1], end[0], end[1]))
             except Exception as e:
-                logging.warning(f"Could not query for relation '{rel_fragment}': {e}")
+                # A relation that cannot be read would be missing from HOnK without trace: stop.
+                logging.error(f"Could not query for relation '{rel_fragment}': {e}")
+                raise
 
         logging.info(f"Found {total_relations_found} synset-level and {sense_rows} sense-level relationship rows.")
         logging.info(f"Aggregated data for {len(synset_data)} unique synsets.")

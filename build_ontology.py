@@ -361,9 +361,12 @@ class OntologyBuilder:
                         logging.error(f"Rapper error log: \n{e.stderr}")
                     elif e.stdout:
                         logging.error(f"Rapper output log: \n{e.stdout}")
+                    raise
 
         except Exception as e:
+            # A build whose graph was not written has failed, whatever came before.
             logging.error(f"Failed to write Graph file: {e}")
+            raise
 
     def close(self):
         if self.conn: self.conn.close(); logging.info("Database connection closed")
