@@ -1,0 +1,67 @@
+"""Wiktionary: what v1.6.1 corrects in v1.6.0's loader, on entries shaped as wiktextract writes them.
+
+The loader runs in graph mode with HOnK's own mapping and class files, storing into recorders: no database.
+"""
+import json
+import os
+import sys
+from types import SimpleNamespace
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, os.pardir))
+
+from build_ontology import OntologyBuilder  # noqa: E402
+from knowledge_bases.wiktionary_loader import WiktionaryLoader  # noqa: E402
+
+MAPPINGS = os.path.join(HERE, os.pardir, 'supporting_files', 'mappings')
+
+
+def _json(name):
+    with open(os.path.join(MAPPINGS, name), encoding='utf-8') as f:
+        return json.load(f)
+
+
+def _load(entries):
+    """(concepts as {(term, class)}, relations as [(term, relation, target term, target class)], properties as
+    {(term, property)}) of *entries*."""
+    concepts, relations, properties = set(), [], set()
+    pos_map = {k.lower(): v for name in ('wk_pos_mappings.json', 'wn_pos_mappings.json', 'cn_pos_mappings.json')
+               for k, v in _json(name).items()}
+    classes = _json('ontology_classes.json')
+    graph = SimpleNamespace(
+        lemma_mappings=classes['MetaGrammaticalFunction']['classes']['GrammaticalFunction']['classes'],
+        normalise_pos=True, normalisation_mode='full', full_mappings=pos_map,
+        add_concept_to_graph=lambda term, pos, sense=None: concepts.add((term, pos)),
+        add_relation_to_graph=lambda s, o, rel, w, s_pos, o_pos, s_sense, o_sense: relations.append((s, rel, o, o_pos)),
+        add_property_to_graph=lambda c_type, c_value, term=None, sense=None: properties.add((term, c_type)))
+    loader = WiktionaryLoader.__new__(WiktionaryLoader)       # skip __init__: no builder, no database
+    loader.config = {'general': {'language': 'en', 'verbose': False},
+                     'local_files': {'wiktionary_tag_mappings_file': os.path.join(MAPPINGS, 'wk_tag_mappings.json')}}
+    loader.mode, loader.verbose, loader.source = 'graph', False, 'Wiktionary'
+    builder = OntologyBuilder.__new__(OntologyBuilder)
+    builder.should_cluster = False
+    loader.builder = builder
+    loader.graph_manager = graph
+    loader.edge_mappings = {k.lower(): v for k, v in _json('wk_edge_mappings.json').items()}
+    loader.cached_lemma_data, loader.word_class_cache = {}, {}
+    tags = os.path.join(MAPPINGS, 'wk_tag_mappings.json')
+    loader.tag_mappings = ({k: v for k, v in json.load(open(tags, encoding='utf-8')).items() if not k.startswith('__')}
+                           if os.path.exists(tags) else {})
+    loader.normalise_data = lambda term, pos: (term, pos_map.get(pos.lower(), pos) if pos else pos)
+    loader.store_data(entries)
+    return concepts, relations, properties
+
+
+def _entry(word, pos, **fields):
+    return {'word': word, 'lang_code': 'en', 'pos': pos, 'senses': fields.pop('senses', []), **fields}
+
+
+def test_a_thesaurus_page_is_not_a_word():
+    """wiktextract gives Wiktionary's Thesaurus pages as entries ("source": "thesaurus", 210 in v1.5.0's file): a page
+    title such as "promiscuous woman" and its lists, editors' notes among them. v1.6.0 made each title a word with its
+    list as synonyms (114 eq statements for "promiscuous woman"). Their lists reach the words through the senses that
+    point to them."""
+    page = _entry('promiscuous woman', 'noun', source='thesaurus',
+                  synonyms=[{'word': 'slapper'}, {'word': 'NB: All terms are usually pejorative unless stated otherwise.'}])
+    concepts, relations, _ = _load([page, _entry('slapper', 'noun')])
+    assert relations == [] and not [c for c in concepts if c[0] == 'promiscuous woman']

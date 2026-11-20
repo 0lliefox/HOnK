@@ -30,6 +30,11 @@ class WiktionaryLoader(AbstractLoader):
         return entries
 
     def store_data(self, entries):
+        # wiktextract's entries from Wiktionary's Thesaurus pages ("source": "thesaurus", 210 in v1.5.0's file) are lists
+        # of words under a page title ("promiscuous woman"), notes among them ("NB: All terms are usually pejorative
+        # unless stated otherwise."): not words. Their lists reach the words through the senses that point to them.
+        # Up to v1.6.0 each title was a word with its list as synonyms.
+        entries = [entry for entry in entries if entry.get('source') != 'thesaurus']
         word_to_pos = {
             key: {self.get_mapped_pos(item['pos']) for item in group}
             for key, group in itertools.groupby(sorted(entries, key=lambda x: x['word']), key=lambda x: x['word'])
