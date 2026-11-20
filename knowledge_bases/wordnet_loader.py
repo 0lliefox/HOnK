@@ -188,7 +188,7 @@ class WordNetLoader(AbstractLoader):
                 for lemma, uri in data['lemmas'].items():
                     l_key = synset_uri, lemma
                     if l_key not in synset_item_to_db_id: continue
-                    for rel_fragment, related_uri in data['relations']:
+                    for rel_fragment, related_uri in sorted(data['relations']):   # a set: sorted, as above
                         related_db_ids = synset_uri_to_db_ids.get(related_uri, [])
                         if len(related_db_ids) == 0: continue
 
@@ -419,7 +419,7 @@ class WordNetLoader(AbstractLoader):
 
         # Post-processing sweep: Ensure EVERY label we saw gets mapped correctly
         for synset_uri, lemmas in seen_lemmas.items():
-            for lemma in lemmas:
+            for lemma in sorted(lemmas):        # a set: sorted, so lemmas are made in the same order in every build
                 # If the lemma didn't get an exact member URI match during the loop,
                 # fall back to the generic synset URI
                 if lemma not in synset_data[synset_uri]['lemmas']:
