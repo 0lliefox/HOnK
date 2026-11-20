@@ -26,8 +26,6 @@ class GeoNamesLoader(AbstractLoader):
         if self.mode == 'db' and self.geonames_data_exists:
              self.id_term_map = self.pickle_manager.load(self.map_cache_filepath)
         
-        with open(self.config['local_files']['geonames_alternates'], 'r') as f:
-            self.alternate_names = json.load(f)  # map of alternate ID to geoname ID
         with open(self.config['local_files']['geonames_ignore'], 'r') as f:
             # Strip newlines and lower-case for a robust, case-insensitive
             # membership test: readlines() previously kept the trailing "\n",
@@ -48,23 +46,9 @@ class GeoNamesLoader(AbstractLoader):
         if self.mode == 'graph' or not self.geonames_data_exists:
             self.id_term_map = {}
 
-            if hierarchy:
-                def collect_chain(start_id):
-                    curr = str(start_id)
-                    chain_seen = set()
-                    while curr:
-                        needed_ids.add(curr)
-                        chain_seen.add(curr)
-                        if curr in self.alternate_names:
-                            curr = self.alternate_names[curr]
-                            if curr in chain_seen:
-                                break
-                        else:
-                            break
-                for parent, children in tqdm(hierarchy.items(), desc="Analyzing hierarchy for required IDs"):
-                    collect_chain(parent)
-                    for child in children:
-                        collect_chain(child)
+            for parent, children in hierarchy.items():
+                needed_ids.add(str(parent))
+                needed_ids.update(str(child) for child in children)
 
             f = open(filepath, 'r')
             reader = csv.reader(f, delimiter='\t')
@@ -175,11 +159,9 @@ class GeoNamesLoader(AbstractLoader):
                 file_handle.close()
 
     def check_id(self, c_id):
-        # while loop as first alternate to geoname ID might not be in GeoNames table
-        while c_id not in self.id_term_map:
-            if c_id not in self.alternate_names:
-                # logging.error(f"Could not find alternative name {c_id}")
-                return None
-            else:
-                c_id = self.alternate_names[c_id]
-        return c_id
+        """The id itself if it names a loaded place, else None. Up to v1.6.0 a missing id was looked up in
+        alternates_map.json, taken for GeoNames' redirects; but that map is alternateNamesV2's first column, the id of a
+        name record, which shares the places' number range (12.1M of its 16.8M ids are place ids too), so the lookup
+        reached unrelated places: La Trinidad Village partOf Aybechi, Fazenda Progresso partOf Milan, Spring Valley
+        Guard Station partOf Gwalior. GeoNames publishes no successor for a deleted place."""
+        return c_id if c_id in self.id_term_map else None

@@ -1,0 +1,66 @@
+"""GeoNames: what v1.6.1 corrects in v1.6.0's loader, on rows of v1.5.0's own GeoNames files.
+
+The loader runs in graph mode on small files written to a temporary folder, storing into recorders: no database.
+"""
+import json
+import os
+import sys
+import tempfile
+from types import SimpleNamespace
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
+
+from knowledge_bases.geonames_loader import GeoNamesLoader  # noqa: E402
+
+
+def _place(geonameid, name, feature_class, feature_code, country="GB"):
+    """A row of the place file (allCountries), the columns the loader reads filled."""
+    cols = [str(geonameid), name, name, "", "0", "0", feature_class, feature_code, country] + [""] * 10
+    return "\t".join(cols) + "\n"
+
+
+def _load(places, hierarchy, feature_map=None, alternates=None):
+    """{geonameid: (name, type)} of the places stored, and the relations as (child id, relation, parent id)."""
+    d = tempfile.mkdtemp()
+    with open(os.path.join(d, "places.csv"), "w", encoding="utf-8") as f:
+        f.write("".join(places))
+    hierarchy_path = os.path.join(d, "hierarchy.json")
+    with open(hierarchy_path, "w") as f:
+        json.dump(hierarchy, f)
+    concepts, relations = {}, []
+
+    def add_concept(term, pos, sense=None):
+        concepts[sense] = (term, pos)
+
+    def add_relation(s, o, rel, weight, s_pos, o_pos, s_sense, o_sense):
+        relations.append((s_sense, rel, o_sense))
+
+    loader = GeoNamesLoader.__new__(GeoNamesLoader)          # skip __init__: no database, no shared files
+    loader.config = {"local_files": {"geonames": os.path.join(d, "places.csv"), "geonames_hierarchy": hierarchy_path},
+                     "general": {"verbose": False}}
+    loader.mode, loader.verbose, loader.source = "graph", False, "GeoNames"
+    loader.geonames_data_exists, loader.id_term_map, loader.map_cache_filepath = False, {}, os.path.join(d, "m.pkl")
+    loader.alternate_names = alternates or {}                 # v1.6.0 read alternates_map.json; v1.6.1 does not
+    loader.ignore_names, loader.feature_codes, loader.links = set(), feature_map or {}, {}
+    loader.pickle_manager = SimpleNamespace(save=lambda *a: None, load=lambda *a: None)
+    loader.builder = SimpleNamespace(should_cluster=False)
+    loader.normalise_data = lambda term, pos: (term, pos)
+    loader.graph_manager = SimpleNamespace(add_concept_to_graph=add_concept, add_relation_to_graph=add_relation,
+                                           add_property_to_graph=lambda *a, **k: None)
+    loader.store_data(loader.parse_data())
+    return concepts, relations
+
+
+def test_a_hierarchy_id_that_names_no_place_gives_no_edge():
+    """La Trinidad Village's parent 1691817 was deleted from GeoNames; 1691817 is also the id of a name record of
+    Aybechi in alternateNamesV2, which alternates_map.json (its first column) mapped to Aybechi: v1.6.0 stated
+    "La Trinidad Village partOf Aybechi"."""
+    places = [_place(1691812, "La Trinidad Village", "P", "PPL", "PH"), _place(524713, "Aybechi", "P", "PPL", "RU")]
+    _, relations = _load(places, {"1691817": ["1691812"]}, alternates={"1691817": "524713"})
+    assert relations == []
+
+
+def test_a_hierarchy_edge_between_two_loaded_places_stays():
+    places = [_place(2641170, "Newcastle upon Tyne", "P", "PPLA2"), _place(3333178, "Newcastle upon Tyne", "A", "ADM2")]
+    _, relations = _load(places, {"3333178": ["2641170"]})
+    assert relations == [("2641170", "partOf", "3333178")]
