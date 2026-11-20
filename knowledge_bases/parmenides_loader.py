@@ -54,19 +54,22 @@ class ParmenidesLoader(AbstractLoader):
             self.create_concepts_with_pos(weather_adj_files, ['Adjective', 'JJ', 'WeatherConditionAdjective'], cursor)
             self.create_concepts_with_pos(progress_hedge_adj_files, ['Adjective', 'JJ', 'ProgressHedgeAdjective'], cursor)
             self.create_concepts_with_pos(other_adj_files, ['Adjective', 'JJ'], cursor)
+            # Named places: the administrative areas (gpes.txt) are GPE; the stations, streets, roads, car park and
+            # church yard of the other lists are facilities, FAC (OntoNotes: a functional, primarily man-made
+            # structure). Up to v1.6.0 they were LOC, the type for places that are neither GPE nor facility.
             gpe_files = [p for p in data['locations'] if 'gpes' in p]
-            loc_files = [p for p in data['locations'] if 'gpes' not in p]
+            fac_files = [p for p in data['locations'] if 'gpes' not in p]
             self.create_concepts_with_pos(gpe_files, ['GPE'], cursor)
-            self.create_concepts_with_pos(loc_files, ['LOC'], cursor)
+            self.create_concepts_with_pos(fac_files, ['FAC'], cursor)
             metro_station_db_id = self.get_or_create_concept("metro station", "Noun", cursor)
             for path in [p for p in data['locations'] if 'metro' in p]:
                 with open(path, 'r') as f:
                     for line in f:
                         station = line.strip()
                         if station:
-                            station_db_id = self.get_or_create_concept(station, "LOC", cursor)
+                            station_db_id = self.get_or_create_concept(station, "FAC", cursor)
                             self.add_relation(
-                                {'id': station_db_id, 'term': station, 'pos': 'LOC'},
+                                {'id': station_db_id, 'term': station, 'pos': 'FAC'},
                                 {'id': metro_station_db_id, 'term': 'metro station', 'pos': 'Noun'},
                                 "isA", 1, cursor)
             if 'relations' in data:

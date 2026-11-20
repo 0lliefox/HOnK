@@ -58,3 +58,23 @@ def test_no_common_noun_of_the_relation_files_is_a_named_entity():
         if term in ('city', 'city centre', 'city center', 'city centres', 'city centers', 'bus station',
                     'coach station', 'bus/coach station'):
             assert pos not in ('LOC', 'GPE', 'FAC'), (term, pos)
+
+
+def test_named_stations_streets_and_car_parks_are_facilities():
+    """Parmenides' location lists: the administrative areas (gpes.txt) are GPE; the stations, streets, roads, car
+    park and church yard of the others were LOC up to v1.6.0, the OntoNotes type for places that are neither GPE nor
+    facility; they are FAC (Oliver, 20 Nov 2026: FAC in, as for GeoNames)."""
+    concepts = set()
+    loader = ParmenidesLoader.__new__(ParmenidesLoader)
+    loader.config = {'local_files': {'parmenides': PARMENIDES}}
+    loader.mode, loader.source = 'graph', 'Parmenides'
+    loader.builder = SimpleNamespace(should_cluster=False)
+    loader.normalise_data = lambda term, pos: (term, pos)
+    loader.graph_manager = SimpleNamespace(
+        add_concept_to_graph=lambda term, pos, sense=None: concepts.add((term, pos)),
+        add_relation_to_graph=lambda *a: None, add_property_to_graph=lambda *a, **k: None)
+    loader.store_data(loader.parse_data())
+    assert ('Haymarket', 'FAC') in concepts and ('Fenkle Street', 'FAC') in concepts
+    assert ('Northumberland Park Car Park', 'FAC') in concepts and ('Newcastle Bus Station', 'FAC') in concepts
+    assert ('Tyne and Wear', 'GPE') in concepts
+    assert not [c for c in concepts if c[1] == 'LOC']
