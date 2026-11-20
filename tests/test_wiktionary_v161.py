@@ -92,3 +92,13 @@ def test_an_unrelated_note_is_read_only_on_related_and_derived_lists():
     assert sorted((s, r, o) for s, r, o, _ in relations) == [('French Guiana', 'neqTo', 'French Guinea'),
                                                             ('eclectic', 'synonyms', 'heterogeneous'),
                                                             ('entomology', 'neqTo', 'etymology')]
+
+
+def test_intransitive_verbs_are_named_as_wiktionary_names_them():
+    """ontology_classes.json declared InstransitiveVerb, which no Wiktionary category ("English intransitive verbs",
+    16,385 senses) or tag could name, so 3,601 intransitive-only verbs were plain Verb and 6,981 ambitransitive ones only
+    TransitiveVerb."""
+    text = open(os.path.join(MAPPINGS, 'ontology_classes.json'), encoding='utf-8').read()
+    assert '"IntransitiveVerb"' in text and 'Instransitive' not in text
+    concepts, _, _ = _load([_entry('sleep', 'verb', senses=[{'categories': ['English intransitive verbs']}])])
+    assert ('sleep', 'IntransitiveVerb') in concepts
