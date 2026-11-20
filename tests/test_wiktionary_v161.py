@@ -76,6 +76,23 @@ def test_markup_and_separators_are_no_relation_targets():
     assert {r[2] for r in relations} == {'moggy'}
 
 
+def test_gloss_fragments_are_no_relation_targets():
+    """wiktextract also leaves parts of the text around a term in relation items, with letters and no markup, and
+    each was a target: text cut off at a bracket (ushikuvirus hypernyms "nucleocytoplasmic large DNA virus (NCLDV}"),
+    a label before a colon (low synonyms "Synonyms: immoral"; punctuation mark hyponyms "exclamation mark: !"), a
+    unit's gloss (imperial system synonyms "= 1.609344 km"). A target with no entry stays a target otherwise (typed
+    Concept), and a word with an entry of its own is a term whatever its characters."""
+    entries = [_entry('ushikuvirus', 'noun', hypernyms=[{'word': 'nucleocytoplasmic large DNA virus (NCLDV}'},
+                                                        {'word': 'virus'}]),
+               _entry('low', 'adj', synonyms=[{'word': 'Synonyms: immoral'}, {'word': 'base'}]),
+               _entry('punctuation mark', 'noun', hyponyms=[{'word': 'exclamation mark: !'}]),
+               _entry('imperial system', 'noun', synonyms=[{'word': '= 1.609344 km'}]),
+               _entry('film', 'noun', synonyms=[{'word': 'Mission: Impossible'}]),
+               _entry('Mission: Impossible', 'name')]
+    _, relations, _ = _load(entries)
+    assert {r[2] for r in relations} == {'virus', 'base', 'Mission: Impossible'}
+
+
 def test_an_unrelated_note_is_read_only_on_related_and_derived_lists():
     """Ruling of 14 Nov 2026: of a related/derived list's items noted as unrelated, confusable terms are neqTo the
     headword (etymology, entomology) and terms that merely contain the word with another origin get no edge (air-con).

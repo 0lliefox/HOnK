@@ -21,6 +21,24 @@ def is_term(word):
     return bool(re.search(r"\w", word)) and not MARKUP.search(word)
 
 
+# A label wiktextract kept before a colon: "Previous: million. Next: trillion.", "Synonyms: immoral",
+# "Oxford: Oxford University Press", "exclamation mark: !".
+LEADING_LABEL = re.compile(r"^[^:]{1,40}: ")
+
+
+def is_fragment(word):
+    """Whether a relation item's word is part of the text around a term rather than a term: cut off inside a bracket
+    or a quotation ("Canada)", "river poplar (Populus balsamifera"), a label and a colon before it (LEADING_LABEL), or
+    a unit's gloss ("= 1.609344 km"). Read only of an item with no entry of its own (a page title is a term whatever
+    its characters). The build's Wiktionary file has 553 such items with no entry, of 1,855,576 items the markup filter
+    (is_term) passes; the 429 in related and derived lists were dropped anyway, as targets with no entry
+    (resolve_target_pos), and up to v1.6.0, and in v1.6.1 until 20 Nov 2026, the other 124 were targets: "imperial
+    system synonyms = 1.609344 km", "low synonyms Synonyms: immoral", "punctuation mark hyponyms exclamation mark: !"
+    (Oliver, 20 Nov 2026)."""
+    return (any(word.count(a) != word.count(b) for a, b in ("()", "[]", "{}")) or word.count('"') % 2 == 1
+            or word.startswith("=") or bool(LEADING_LABEL.match(word)))
+
+
 # The class of a relation's target that has no entry: HOnK's class for a concept of no known part of speech.
 UNKNOWN_CLASS = 'Concept'
 # Lists of words related by form or origin (Wiktionary's "Derived terms" and "Related terms" sections), whose note
@@ -227,6 +245,8 @@ class WiktionaryLoader(AbstractLoader):
                         for s_obj in relation_items(data, class_type, word_to_pos.__contains__):
                             c_item = s_obj.get('word')
                             if not c_item or not is_term(c_item):
+                                continue
+                            if is_fragment(c_item) and c_item not in word_to_pos:
                                 continue
 
                             rel_type = item_relation(class_type, s_obj.get('sense'))
