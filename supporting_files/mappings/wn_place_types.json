@@ -1,0 +1,21 @@
+{
+  "__doc": "Named-entity place types for Princeton WordNet 3.1 instances (synsets with an instance_hypernym), by the synsets above them: GPE (a population, a government and a location), FAC (a man-made structure) and LOC (any other place), after ACE 2005 and OntoNotes 5. An instance takes the first type whose anchor is among its ancestors (instance_hypernym, then hypernym), in this order. Chosen by Oliver, 16 Nov 2026, from a table of counts and examples checked before any build (review_2026-11-16/typing/PLACE_TYPES.md).",
+  "GPE": {
+    "108508836-n": "administrative division, territorial division, administrative district",
+    "108569713-n": "dominion, district, territory, territorial dominion",
+    "109070916-n": "Colony (the 13 British colonies)",
+    "108516868-n": "dependency, colony"
+  },
+  "FAC": {
+    "104348764-n": "construction, structure",
+    "103319968-n": "facility, installation",
+    "104571984-n": "way (roads, streets, canals, tunnels)"
+  },
+  "LOC": {
+    "100027365-n": "location",
+    "109310874-n": "formation, geological formation",
+    "109248053-n": "water, body of water",
+    "109357302-n": "earth, solid ground, ground, land",
+    "109262646-n": "celestial body, heavenly body"
+  }
+}

@@ -1,0 +1,80 @@
+<http://wordnet-rdf.princeton.edu/wn31/108833198-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://wordnet-rdf.princeton.edu/ontology#Synset> .
+<http://wordnet-rdf.princeton.edu/wn31/108833198-n> <http://www.w3.org/2000/01/rdf-schema#label> "Kigali"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108833198-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "the national capital and largest city of Rwanda; located in central Rwanda"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108833198-n> <http://www.w3.org/2000/01/rdf-schema#label> "capital of Rwanda"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108833198-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/108833198-n> <http://wordnet-rdf.princeton.edu/ontology#lexical_domain> <http://wordnet-rdf.princeton.edu/ontology#noun.location> .
+<http://wordnet-rdf.princeton.edu/wn31/108709407-n> <http://www.w3.org/2000/01/rdf-schema#label> "national capital"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108709407-n> <http://wordnet-rdf.princeton.edu/ontology#lexical_domain> <http://wordnet-rdf.princeton.edu/ontology#noun.location> .
+<http://wordnet-rdf.princeton.edu/wn31/108709407-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/108709407-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://wordnet-rdf.princeton.edu/ontology#Synset> .
+<http://wordnet-rdf.princeton.edu/wn31/108709407-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "the capital city of a nation"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108542298-n> <http://www.w3.org/2000/01/rdf-schema#label> "urban center"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108542298-n> <http://wordnet-rdf.princeton.edu/ontology#lexical_domain> <http://wordnet-rdf.princeton.edu/ontology#noun.location> .
+<http://wordnet-rdf.princeton.edu/wn31/108542298-n> <http://www.w3.org/2000/01/rdf-schema#label> "metropolis"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108542298-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "a large and densely populated urban area; may include several independent administrative districts"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108542298-n> <http://www.w3.org/2000/01/rdf-schema#label> "city"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108542298-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/108542298-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://wordnet-rdf.princeton.edu/ontology#Synset> .
+<http://wordnet-rdf.princeton.edu/wn31/108643858-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://wordnet-rdf.princeton.edu/ontology#Synset> .
+<http://wordnet-rdf.princeton.edu/wn31/108643858-n> <http://www.w3.org/2000/01/rdf-schema#label> "municipality"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108643858-n> <http://wordnet-rdf.princeton.edu/ontology#lexical_domain> <http://wordnet-rdf.princeton.edu/ontology#noun.location> .
+<http://wordnet-rdf.princeton.edu/wn31/108643858-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/108643858-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "an urban district having corporate status and powers of self-government"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108508836-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/108508836-n> <http://www.w3.org/2000/01/rdf-schema#label> "administrative division"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108508836-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://wordnet-rdf.princeton.edu/ontology#Synset> .
+<http://wordnet-rdf.princeton.edu/wn31/108508836-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "a district defined for administrative purposes"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108508836-n> <http://wordnet-rdf.princeton.edu/ontology#lexical_domain> <http://wordnet-rdf.princeton.edu/ontology#noun.location> .
+<http://wordnet-rdf.princeton.edu/wn31/108508836-n> <http://www.w3.org/2000/01/rdf-schema#label> "territorial division"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108508836-n> <http://www.w3.org/2000/01/rdf-schema#label> "administrative district"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/109208961-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "a river in north central Switzerland that runs northeast into the Rhine"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/109208961-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/109208961-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://wordnet-rdf.princeton.edu/ontology#Synset> .
+<http://wordnet-rdf.princeton.edu/wn31/109208961-n> <http://www.w3.org/2000/01/rdf-schema#label> "Aar"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/109208961-n> <http://wordnet-rdf.princeton.edu/ontology#lexical_domain> <http://wordnet-rdf.princeton.edu/ontology#noun.object> .
+<http://wordnet-rdf.princeton.edu/wn31/109208961-n> <http://www.w3.org/2000/01/rdf-schema#label> "Aare River"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/109208961-n> <http://www.w3.org/2000/01/rdf-schema#label> "Aare"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/109434308-n> <http://www.w3.org/2000/01/rdf-schema#label> "river"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/109434308-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://wordnet-rdf.princeton.edu/ontology#Synset> .
+<http://wordnet-rdf.princeton.edu/wn31/109434308-n> <http://wordnet-rdf.princeton.edu/ontology#lexical_domain> <http://wordnet-rdf.princeton.edu/ontology#noun.object> .
+<http://wordnet-rdf.princeton.edu/wn31/109434308-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "a large natural stream of water (larger than a creek)"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/109434308-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/109471510-n> <http://www.w3.org/2000/01/rdf-schema#label> "stream"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/109471510-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://wordnet-rdf.princeton.edu/ontology#Synset> .
+<http://wordnet-rdf.princeton.edu/wn31/109471510-n> <http://www.w3.org/2000/01/rdf-schema#label> "watercourse"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/109471510-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "a natural body of running water flowing on or under the earth"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/109471510-n> <http://wordnet-rdf.princeton.edu/ontology#lexical_domain> <http://wordnet-rdf.princeton.edu/ontology#noun.object> .
+<http://wordnet-rdf.princeton.edu/wn31/109471510-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/109248053-n> <http://wordnet-rdf.princeton.edu/ontology#lexical_domain> <http://wordnet-rdf.princeton.edu/ontology#noun.object> .
+<http://wordnet-rdf.princeton.edu/wn31/109248053-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://wordnet-rdf.princeton.edu/ontology#Synset> .
+<http://wordnet-rdf.princeton.edu/wn31/109248053-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/109248053-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "the part of the earth's surface covered with water (such as a river or lake or ocean)"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/109248053-n> <http://www.w3.org/2000/01/rdf-schema#label> "water"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/109248053-n> <http://www.w3.org/2000/01/rdf-schema#label> "body of water"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108542298-n> <http://wordnet-rdf.princeton.edu/ontology#hypernym> <http://wordnet-rdf.princeton.edu/wn31/108643858-n> .
+<http://wordnet-rdf.princeton.edu/wn31/108643858-n> <http://wordnet-rdf.princeton.edu/ontology#hypernym> <http://wordnet-rdf.princeton.edu/wn31/108508836-n> .
+<http://wordnet-rdf.princeton.edu/wn31/108709407-n> <http://wordnet-rdf.princeton.edu/ontology#hypernym> <http://wordnet-rdf.princeton.edu/wn31/108542298-n> .
+<http://wordnet-rdf.princeton.edu/wn31/108833198-n> <http://wordnet-rdf.princeton.edu/ontology#instance_hypernym> <http://wordnet-rdf.princeton.edu/wn31/108709407-n> .
+<http://wordnet-rdf.princeton.edu/wn31/109208961-n> <http://wordnet-rdf.princeton.edu/ontology#instance_hypernym> <http://wordnet-rdf.princeton.edu/wn31/109434308-n> .
+<http://wordnet-rdf.princeton.edu/wn31/109434308-n> <http://wordnet-rdf.princeton.edu/ontology#hypernym> <http://wordnet-rdf.princeton.edu/wn31/109471510-n> .
+<http://wordnet-rdf.princeton.edu/wn31/109471510-n> <http://wordnet-rdf.princeton.edu/ontology#hypernym> <http://wordnet-rdf.princeton.edu/wn31/109248053-n> .
+# v1.6.1: the synsets' synset_member triples, real triples of WordNet.nt (v1.6.0's loader finds a synset through them)
+<http://wordnet-rdf.princeton.edu/wn31/108508836-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/administrative+district-n> .
+<http://wordnet-rdf.princeton.edu/wn31/108508836-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/administrative+division-n> .
+<http://wordnet-rdf.princeton.edu/wn31/108508836-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/territorial+division-n> .
+<http://wordnet-rdf.princeton.edu/wn31/108542298-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/city-n> .
+<http://wordnet-rdf.princeton.edu/wn31/108542298-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/metropolis-n> .
+<http://wordnet-rdf.princeton.edu/wn31/108542298-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/urban+center-n> .
+<http://wordnet-rdf.princeton.edu/wn31/108643858-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/municipality-n> .
+<http://wordnet-rdf.princeton.edu/wn31/108709407-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/national+capital-n> .
+<http://wordnet-rdf.princeton.edu/wn31/108833198-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/Kigali-n> .
+<http://wordnet-rdf.princeton.edu/wn31/108833198-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/capital+of+Rwanda-n> .
+<http://wordnet-rdf.princeton.edu/wn31/109208961-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/Aar-n> .
+<http://wordnet-rdf.princeton.edu/wn31/109208961-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/Aare+River-n> .
+<http://wordnet-rdf.princeton.edu/wn31/109208961-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/Aare-n> .
+<http://wordnet-rdf.princeton.edu/wn31/109248053-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/body+of+water-n> .
+<http://wordnet-rdf.princeton.edu/wn31/109248053-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/water-n> .
+<http://wordnet-rdf.princeton.edu/wn31/109434308-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/river-n> .
+<http://wordnet-rdf.princeton.edu/wn31/109471510-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/stream-n> .
+<http://wordnet-rdf.princeton.edu/wn31/109471510-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/watercourse-n> .

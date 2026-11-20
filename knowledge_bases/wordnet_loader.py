@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 import re
@@ -16,6 +17,33 @@ WNP = 'http://wordnet-rdf.princeton.edu/ontology#'
 PWN_SYNSET = re.compile(r"^\d{9}-[nvasr]$")
 
 
+WN31 = 'http://wordnet-rdf.princeton.edu/wn31/'
+
+
+def place_types(synset_data, anchors):
+    """{instance synset: 'GPE' | 'FAC' | 'LOC'}. An instance is a synset with an instance_hypernym (a named thing:
+    Kigali, the Nile, the Louvre); it takes the first type of *anchors* ({type: [synset id, ...]}, in order) one of
+    whose synsets is above it, through instance_hypernym and then hypernym links. An instance above which no anchor
+    lies (a person, an event) has no place type."""
+    up = {uri: {o for rel, o in data['relations'] if rel in ('hypernym', 'instance_hypernym')}
+          for uri, data in synset_data.items()}
+    instances = {uri for uri, data in synset_data.items()
+                 if any(rel == 'instance_hypernym' for rel, _ in data['relations'])}
+    anchor_uris = [(kind, {WN31 + sid for sid in ids}) for kind, ids in anchors.items()]
+    types = {}
+    for uri in sorted(instances):
+        seen, frontier = set(), list(up.get(uri, ()))
+        while frontier:
+            node = frontier.pop()
+            if node not in seen:
+                seen.add(node)
+                frontier.extend(up.get(node, ()))
+        kind = next((k for k, ids in anchor_uris if seen & ids), None)
+        if kind:
+            types[uri] = kind
+    return types
+
+
 class WordNetLoader(AbstractLoader):
     CACHE_NAME = 'synset_data_with_sense_relations'
 
@@ -25,6 +53,11 @@ class WordNetLoader(AbstractLoader):
         self.mappings = self.get_mappings(["edge", "pos"])
         self.verbose = self.config['general']['verbose']
         self.graph_type = self.builder.graph_type
+        # Named-entity place types of WordNet's instances, by the synsets above them (wn_place_types.json); a config
+        # without the file types none.
+        types_path = self.config['local_files'].get('wordnet_place_types_file')
+        self.place_anchors = {k: list(v) for k, v in json.load(open(types_path, encoding='utf-8')).items()
+                              if not k.startswith('__')} if types_path else {}
 
 
     def parse_data(self):
@@ -81,6 +114,7 @@ class WordNetLoader(AbstractLoader):
 
     def store_data(self, synset_data):
         synset_item_to_db_id = {}
+        instance_types = place_types(synset_data, getattr(self, 'place_anchors', {}))
 
         def iterate_over_file(cursor=None):
             logging.info("Processing and inserting WordNet concepts...")
@@ -113,6 +147,11 @@ class WordNetLoader(AbstractLoader):
 
                 for db_id, term in lemma_db_ids:
                     synset_item_to_db_id[(synset_uri, term)] = [db_id, term, pos, synset_sense]
+                    # A named place has its named-entity type (place_types): Kigali GPE, the Nile LOC, the Louvre FAC.
+                    # Up to v1.6.0 every noun.location word was typed LOC instead (LocationNoun sameAs LOC), common
+                    # nouns included, and no WordNet place GPE or FAC.
+                    if synset_uri in instance_types:
+                        self.get_or_create_concept(term, instance_types[synset_uri], cursor, sense=synset_sense)
 
                     self.add_url(
                         {'id': db_id, 'term': term, 'pos': pos, 'sense': synset_sense},
