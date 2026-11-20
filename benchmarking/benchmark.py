@@ -56,8 +56,7 @@ class Benchmark:
 
         filename = f"benchmarking/results/{filename}{f'_{len(self.data)}' if data_length else ''}.csv"
 
-        if not os.path.isdir('benchmarking/results'):
-            os.mkdir('benchmarking/results')
+        os.makedirs('benchmarking/results', exist_ok=True)     # also where the build runs outside the repository
 
         file_exists = os.path.isfile(filename)
         header = ['id'] + self.phase_names
