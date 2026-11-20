@@ -36,7 +36,10 @@ local_files:
   wordnet_edge_mappings_file: 'supporting_files/mappings/wn_edge_mappings.json'
   wordnet_pos_mappings_file: 'supporting_files/mappings/wn_pos_mappings.json'
 
-  conceptnet: 'supporting_files/kb/ConceptNet.csv'
+  # ConceptNet's assertions, made by its own combine step from v1.5.0's ConceptNet.csv (French and German Wiktionary
+  # editions not included), and the names of the concepts not named by their URI term (tools/conceptnet_names.py)
+  conceptnet: 'supporting_files/kb/ConceptNet/assertions.csv'
+  conceptnet_names: 'supporting_files/kb/ConceptNet/names.tsv'
   conceptnet_edge_mappings_file: 'supporting_files/mappings/cn_edge_mappings.json'
   conceptnet_pos_mappings_file: 'supporting_files/mappings/cn_pos_mappings.json'
 
