@@ -61,10 +61,18 @@ cd "$WORK"
 python3 -u "$WT/build_ontology.py" --config "$OUT/config_used.yaml" 2>&1 | tee "$OUT/build.log"
 
 echo "build done $(date -Is)" | tee -a "$OUT/provenance.txt"
+# The curated layer's inputs from this build (curated_layer/README.md, step 1 and the WordNet cache), before the
+# job's clean-up removes the database and the cache: its synonym and form edges, read-only, and the parsed synsets.
+PGOPTIONS='-c default_transaction_read_only=on' psql -h localhost -p $PORT -U fox -d honk_v161 -c "\copy (select \
+r.relation_type, r.source, a.term, a.part_of_speech, a.sense, b.term, b.part_of_speech, b.sense, r.weight from \
+relations r join concepts a on a.id=r.start_concept_id join concepts b on b.id=r.end_concept_id where r.relation_type \
+in ('eq','Synonym','synonyms','FormOf','form_of','alt_of')) to '$OUT/db_syn_edges.tsv' with (format csv, delimiter \
+E'\t', header true)"
+cp "$WORK/cache/synset_data_with_sense_relations.pkl" "$OUT/"
 pg_dump -h localhost -p $PORT -U fox -Fc honk_v161 > "$OUT/honk_v161.pgdump"
 mv ontologies/HOnK-v1-6-1.nt "$OUT/"
 find . -maxdepth 3 -name '*benchmark*HOnK-v1-6-1*' -newer "$OUT/config_used.yaml" -exec cp {} "$OUT/" \;
-(cd "$OUT" && sha256sum HOnK-v1-6-1.nt honk_v161.pgdump > SHA256SUMS)
+(cd "$OUT" && sha256sum HOnK-v1-6-1.nt honk_v161.pgdump db_syn_edges.tsv synset_data_with_sense_relations.pkl > SHA256SUMS)
 gzip -k -1 "$OUT/HOnK-v1-6-1.nt"
 (cd "$OUT" && sha256sum HOnK-v1-6-1.nt.gz >> SHA256SUMS && cat SHA256SUMS)
 echo "ALL DONE $(date -Is)" | tee -a "$OUT/provenance.txt"
