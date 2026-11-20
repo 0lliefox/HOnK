@@ -23,3 +23,14 @@ def test_each_preposition_names_the_word_it_abbreviates_or_varies():
     for word, entry in entries.items():
         for field in ('abbreviationOf', 'alternativeOf'):
             assert entry.get(field) != word, (word, field)
+
+
+def test_each_preposition_entry_is_one_word():
+    """An entry's key is a word, and its node is labelled with it. "toward, towards" was one entry, so HOnK had a
+    preposition labelled "toward, towards" (typed Preposition and IN), a word no text contains; toward and towards are
+    two entries with that entry's flags (as release/v2.0.0, 032044c; Oliver, 20 Nov 2026)."""
+    with open(PREPOSITIONS, encoding='utf-8') as f:
+        entries = {k: v for k, v in json.load(f).items() if not k.startswith('__')}
+    assert [word for word in entries if ', ' in word] == []
+    flags = {'isPrototypical': True, 'alwaysOmit': False, 'canOmit': False}
+    assert entries['toward'] == flags and entries['towards'] == flags

@@ -688,7 +688,12 @@
     "alwaysOmit": false,
     "canOmit": false
   },
-  "toward, towards": {
+  "toward": {
+    "isPrototypical": true,
+    "alwaysOmit": false,
+    "canOmit": false
+  },
+  "towards": {
     "isPrototypical": true,
     "alwaysOmit": false,
     "canOmit": false
