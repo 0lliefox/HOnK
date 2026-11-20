@@ -1,3 +1,4 @@
+import hashlib
 import urllib.parse
 from collections.abc import Iterable
 
@@ -245,6 +246,14 @@ class ParmenidesBuild:
 
         return self.names[name]
 
+    def _blank_node(self, parent, key):
+        """The blank node holding *parent*'s *key*, named from those two: a fresh BlankNode() has a random name, so
+        every build wrote the rules' nested values under different names. A subject has each key once (kwargs), so
+        the name is unique, and both libraries give it the same one."""
+        parent_name = parent.value if self.graph_type == 'oxigraph' else str(parent)
+        name = hashlib.sha1(f"{parent_name}|{key}".encode("utf-8")).hexdigest()[:32]
+        return OxiBlankNode(name) if self.graph_type == 'oxigraph' else RDFBNode(name)
+
     def extract_properties(self, obj_src, kwargs):
         for k, val in kwargs.items():
             if val is not None:
@@ -258,7 +267,7 @@ class ParmenidesBuild:
                     self.relationships[k] = rel
 
                 if isinstance(val, dict):
-                    src_bnode = OxiBlankNode() if self.graph_type == 'oxigraph' else RDFBNode()
+                    src_bnode = self._blank_node(obj_src, k)
                     self._add_triple(obj_src, self.relationships[k], src_bnode)
                     self.extract_properties(src_bnode, val)
                 elif isinstance(val, (list, tuple)):
