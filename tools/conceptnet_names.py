@@ -9,6 +9,8 @@ assertions, by these rules:
 
 1. the commonest spelling that a dictionary ConceptNet reads gives the concept (Wiktionary in its English, French and
    German editions, and WordNet), equal to the URI term apart from case; dictionaries record a word in its own case;
+   failing one at any level, a spelling equal to it apart from case and the punctuation the URI drops inside the term
+   (well-timed: /c/en/well_timed; see spells);
 2. else the commonest spelling another source gives it that shows case after its first letter ("Hoover Dam"): DBpedia
    writes every Wikipedia title with a capital first letter (99.8% of its 1.19M English surfaces), the crowd-sourced
    sentences capitalise their first word and Verbosity writes everything in lower case, so their first letter is
@@ -16,7 +18,8 @@ assertions, by these rules:
 3. else ConceptNet's own label for it, the URI term with spaces for underscores.
 
 A concept without a spelling of its own takes the nearest more general concept's (its URI prefix: /c/en/paris/n/wp/x,
-then /c/en/paris/n, then /c/en/paris), so the walk goes up rules 1 and 2 at each level before rule 3. Equal counts: the
+then /c/en/paris/n, then /c/en/paris), so the walk goes up rules 1 and 2 at each level before rule 3: first for
+spellings of the term itself, then for those that differ from it in punctuation too. Equal counts: the
 URI term's spelling if it is one of them, else the first in code-point order, so the result does not depend on the
 order of the rows.
 
@@ -40,10 +43,27 @@ def uri_term(uri: str) -> str:
     return parts[3].replace("_", " ") if len(parts) > 3 else ""
 
 
+def words(text: str) -> list:
+    """A text's words as ConceptNet's URIs keep them: lower case, without the punctuation between and inside them."""
+    return re.sub(r"[\W_]+", " ", text).lower().split()
+
+
 def spells(surface: str, uri: str) -> bool:
     """True when *surface* is the URI's term apart from case ('New York' for /c/en/new_york/n; not 'a dog' for
-    /c/en/dog, which ConceptNet made by dropping the article)."""
-    return bool(surface) and surface.lower() == uri_term(uri).lower()
+    /c/en/dog, which ConceptNet made by dropping the article), or apart from case and the punctuation ConceptNet's URI
+    drops inside the term ('well-timed' for /c/en/well_timed, 'St. Kitts and Nevis' for /c/en/st_kitts_and_nevis).
+    Punctuation at either end can make another word, and the URI joins them (18+ and 18 are /c/en/18, the suffix -ess
+    and the letter ess /c/en/ess, .357 /c/en/357), so such a spelling must begin and end with a letter or digit, and
+    each of its words have one ('@ party' is no spelling of /c/en/party). Until 21 Nov 2026 punctuation had to match
+    too: 50,602 concepts were named by their URI term without the punctuation their dictionary spelling has
+    ('well timed'); 39,650 of the names are now Wiktionary entries, against 2,924 before (Oliver, 20 Nov 2026)."""
+    if not surface:
+        return False
+    term = uri_term(uri)
+    if surface.lower() == term.lower():
+        return True
+    return (bool(re.match(r"\w", surface)) and bool(re.search(r"\w$", surface))
+            and all(re.search(r"\w", w) for w in surface.split()) and words(surface) == words(term))
 
 
 def surfaces(info: dict) -> tuple:
@@ -86,14 +106,27 @@ def commonest(spellings: Counter, uri: str) -> str:
     return plain if plain in tied else tied[0]
 
 
+def exact(spellings: Counter, uri: str) -> Counter:
+    """The spellings that are the URI term apart from case."""
+    term = uri_term(uri).lower()
+    return Counter({s: n for s, n in spellings.items() if s.lower() == term})
+
+
 def name(uri: str, dictionary: dict, other: dict) -> str:
-    """A concept's name: its own spelling or its nearest more general concept's, dictionary first (module doc)."""
+    """A concept's name: its own spelling or its nearest more general concept's, dictionary first (module doc). A
+    spelling of the URI term itself, at any level, comes before one that differs from it in punctuation too: a URI
+    joins words that differ only in punctuation (the letter A, A+ and the suffix -a are all /c/en/a), so /c/en/a/n is
+    named A, its more general concept's spelling, not A+, its own."""
     parts = uri.split("/")
-    for depth in range(len(parts), 3, -1):
-        level = "/".join(parts[:depth])
-        for spellings in (dictionary, other):
-            if level in spellings:
-                return commonest(spellings[level], level)
+    levels = ["/".join(parts[:depth]) for depth in range(len(parts), 3, -1)]
+    for strict in (True, False):
+        for level in levels:
+            for spellings in (dictionary, other):
+                found = spellings.get(level)
+                if found and strict:
+                    found = exact(found, level)
+                if found:
+                    return commonest(found, level)
     return uri_term(uri)
 
 

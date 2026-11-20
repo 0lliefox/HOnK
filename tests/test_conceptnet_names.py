@@ -90,3 +90,26 @@ def test_the_names_file_lists_the_assertions_concepts_named_other_than_their_ter
                 f.write("\t".join(row) + "\n")
         main(edges, assertions, out)
         assert open(out, encoding="utf-8").read() == "/c/en/hoover_dam\tHoover Dam\n/c/en/polish/a\tPolish\n"
+
+
+def test_a_spelling_counts_apart_from_the_punctuation_the_uri_drops():
+    """ConceptNet's URI keeps a term's words and drops the punctuation between and inside them: well-timed is
+    /c/en/well_timed. Until 21 Nov 2026 a spelling had to match the URI term's punctuation too, so 50,602 concepts were
+    named without the punctuation their dictionary spelling has ('well timed'), most sharing no hub with
+    Wiktionary's entry. A word the URI dropped ('@' in "@ party", from /c/en/party) is no spelling of it."""
+    well_timed = _row("Synonym", "/c/en/well_timed/a", "/c/en/timely", "/d/wiktionary/en", "well-timed", "timely")
+    st_kitts = _row("PartOf", "/c/en/basseterre/n", "/c/en/st_kitts_and_nevis", "/d/wiktionary/en", "Basseterre",
+                    "St. Kitts and Nevis")
+    at_party = _row("RelatedTo", "/c/en/party", "/c/en/at", "/d/wiktionary/en", "@ party", "at")
+    assert _name("/c/en/well_timed/a", well_timed) == "well-timed"
+    assert _name("/c/en/st_kitts_and_nevis", st_kitts) == "St. Kitts and Nevis"
+    assert _name("/c/en/party", at_party) == "party"
+    assert _name("/c/en/dog", DOG) == "dog"                      # "a dog" still is no spelling of dog
+    # A URI joins words that differ only in punctuation: a spelling of the term itself comes first.
+    letter = _row("RelatedTo", "/c/en/a/n", "/c/en/letter", "/d/wiktionary/en", "A", "letter")
+    grade = _row("RelatedTo", "/c/en/a/n", "/c/en/grade", "/d/wiktionary/en", "A+", "grade")
+    assert _name("/c/en/a/n", letter, grade, grade) == "A"
+    # punctuation at either end can make another word (A+, the grade; 18+; the suffix -ess): no spelling of the term
+    assert _name("/c/en/a/n", grade) == "a"
+    suffix = _row("RelatedTo", "/c/en/ess", "/c/en/lioness", "/d/wiktionary/en", "-ess", "lioness")
+    assert _name("/c/en/ess", suffix) == "ess"
