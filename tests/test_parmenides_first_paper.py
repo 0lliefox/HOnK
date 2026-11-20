@@ -55,5 +55,6 @@ def test_every_relation_named_is_one_v160_has():
 
 def test_no_common_noun_of_the_relation_files_is_a_named_entity():
     for _, _, (term, pos) in _relations():
-        if term in ('city', 'city centre', 'city center', 'city centres', 'city centers'):
+        if term in ('city', 'city centre', 'city center', 'city centres', 'city centers', 'bus station',
+                    'coach station', 'bus/coach station'):
             assert pos not in ('LOC', 'GPE', 'FAC'), (term, pos)
