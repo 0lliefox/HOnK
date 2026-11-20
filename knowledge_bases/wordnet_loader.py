@@ -95,12 +95,9 @@ class WordNetLoader(AbstractLoader):
                 else:
                     pos = self.get_mapped_pos(data['pos'])
 
-                if (pos == '' or pos.lower() == data['pos']) and data['lexical_domain'] not in ['', 'unlabeled']:
-                    lexical_pos, lexical_domain = data['lexical_domain'].split('.')
-                    pos = self.get_mapped_pos(lexical_pos)
-                    lexical_domain_db_id = self.get_or_create_concept(lexical_domain, pos, cursor)
-                else:
-                    lexical_domain = None
+                # A lexicographer file names the file a synset is in, not a concept. Until v1.6.1 a file mapped to a
+                # bare part of speech (adj.all, adv.all, noun.linkdef) was made a word, "all" or "linkdef", and every
+                # word in it relatedTo that word: 11,175 statements (wholly relatedTo all).
 
                 # Fix A: WordNet senses are keyed by lexical_domain so distinct synsets
                 # sharing a lemma (e.g. the four "Alabama" noun senses) become distinct
@@ -122,21 +119,6 @@ class WordNetLoader(AbstractLoader):
                         data['lemmas'][term],
                         cursor
                     )
-
-                    if lexical_domain:
-                        self.add_relation(
-                            {
-                                'id': db_id,
-                                'term': term,
-                                'pos': pos,
-                                'sense': synset_sense
-                            },
-                            {
-                                'id': lexical_domain_db_id,
-                                'term': lexical_domain,
-                                'pos': pos
-                            },
-                            'relatedTo', 1.0, cursor)
 
                 if len(lemma_db_ids) > 1:
                     for i in range(len(lemma_db_ids)):

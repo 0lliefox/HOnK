@@ -30,7 +30,7 @@
   "noun.state": "StateNoun",
   "noun.substance": "SubstanceNoun",
   "noun.time": "TimeNoun",
-  "noun.linkdef": "Noun",
+  "noun.linkdef": "RelationNoun",
   "verb.body": "BodyVerb",
   "verb.change": "ChangeVerb",
   "verb.cognition": "CognitionVerb",
