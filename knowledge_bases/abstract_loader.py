@@ -143,12 +143,12 @@ class AbstractLoader(ABC):
 
     @lru_cache(maxsize=1024)
     def normalise_term(self, term):
-        term = term.replace('_', ' ').replace('"', '')
-
-        if term != ' ':  # ' ' is added as 'Punctuation', so keeping this
-            term = term.strip()
-
-        return term
+        """A label as its source writes it, without surrounding white space (' ' itself is Parmenides' Punctuation, and
+        stays). Up to v1.6.0 every '_' became a space and every '"' was deleted, for every source: GeoNames'
+        '"Kostas Tsianos" Theatre' and 'Samha_T' (11,847 places), Parmenides' dependency label 'nmod_poss' (25 labels,
+        which LaSSI matches with the underscore) and Wiktionary's words with an underscore lost their spelling. The one
+        source that writes a space as '_', in its URIs, is ConceptNet, and its loader reads URIs so itself."""
+        return term if term == ' ' else term.strip()
 
     @lru_cache(maxsize=1024)
     def canonicalise_term(self, term, pos):

@@ -120,8 +120,10 @@ class GeoNamesLoader(AbstractLoader):
                 needed_ids.add(str(parent))
                 needed_ids.update(str(child) for child, _ in children)
 
-            f = open(filepath, 'r')
-            reader = csv.reader(f, delimiter='\t')
+            # GeoNames' place file is tab-separated with no quoting: read with the csv module's default dialect, a
+            # name's own quotation marks were taken for field quotes and dropped ('"Vatikan"' became 'Vatikan').
+            f = open(filepath, 'r', encoding='utf-8', newline='')
+            reader = csv.reader(f, delimiter='\t', quoting=csv.QUOTE_NONE)
             return (f, reader, hierarchy, needed_ids)
 
         return (None, None, hierarchy, needed_ids)
