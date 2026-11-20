@@ -24,7 +24,8 @@ class AbstractLoader(ABC):
             self.db_manager = None
 
         self._timer_stack = []
-        self.pickle_manager = PickleManager(self.builder.should_cache, self.pause_timer, self.resume_timer)
+        self.pickle_manager = PickleManager(self.builder.should_cache, self.pause_timer, self.resume_timer,
+                                            cache_dir=self.config['local_files']['cache'])
 
     def pause_timer(self):
         if hasattr(self, '_timer_stack') and self._timer_stack:

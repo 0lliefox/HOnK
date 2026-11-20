@@ -1,13 +1,19 @@
+"""Cached intermediate results (pickles), so that a re-run can skip slow parsing, in the build's own cache folder.
+
+Up to v1.6.0 the folder was read from config.yaml in the working directory, whatever the build's config said: a build
+run elsewhere (the release job runs in a directory of its own) stopped at its first cache write (get_config exits on a
+missing file), and builds with configs of their own shared the repository's .cache, each reading what an earlier one
+had written.
+"""
 import logging
 import os
 import pickle
 
-from tools.config import get_config
-
 
 class PickleManager:
-    def __init__(self, should_cache, pause_timer=None, resume_timer=None):
+    def __init__(self, should_cache, pause_timer=None, resume_timer=None, cache_dir='.cache'):
         self.should_cache = should_cache
+        self.cache_dir = cache_dir
         self.pause_timer = pause_timer
         self.resume_timer = resume_timer
 
@@ -36,10 +42,7 @@ class PickleManager:
         return None
 
     def get_cache_dir(self, filepath):
-        config = get_config()
         file_name = os.path.splitext(filepath)[0].split('/')[-1]
-        cache_dir = config['local_files']['cache']
-        if not os.path.isdir(cache_dir):
-            os.mkdir(cache_dir)
-        return f"{cache_dir}/{file_name}.pkl"
+        os.makedirs(self.cache_dir, exist_ok=True)
+        return f"{self.cache_dir}/{file_name}.pkl"
 
