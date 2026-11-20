@@ -41,7 +41,8 @@ def _load(places, hierarchy, feature_map=None, alternates=None):
     loader.mode, loader.verbose, loader.source = "graph", False, "GeoNames"
     loader.geonames_data_exists, loader.id_term_map, loader.map_cache_filepath = False, {}, os.path.join(d, "m.pkl")
     loader.alternate_names = alternates or {}                 # v1.6.0 read alternates_map.json; v1.6.1 does not
-    loader.ignore_names, loader.feature_codes, loader.links = set(), feature_map or {}, {}
+    loader.ignore_names = {"city center", "number", "the staircase"}   # v1.6.0's ignored_places.txt; v1.6.1 reads none
+    loader.feature_codes, loader.links = feature_map or {}, {}
     loader.pickle_manager = SimpleNamespace(save=lambda *a: None, load=lambda *a: None)
     loader.builder = SimpleNamespace(should_cluster=False)
     loader.normalise_data = lambda term, pos: (term, pos)
@@ -64,3 +65,12 @@ def test_a_hierarchy_edge_between_two_loaded_places_stays():
     places = [_place(2641170, "Newcastle upon Tyne", "P", "PPLA2"), _place(3333178, "Newcastle upon Tyne", "A", "ADM2")]
     _, relations = _load(places, {"3333178": ["2641170"]})
     assert relations == [("2641170", "partOf", "3333178")]
+
+
+def test_every_place_is_loaded_whatever_its_name():
+    """v1.6.0 skipped places named "City Center", "Number" or "The Staircase" (ignored_places.txt, "names that may be
+    invalid"): 9 real GeoNames places, among them a populated place in Pakistan (7352401) and an Indian ADM3
+    (12684941), and their hierarchy edges."""
+    places = [_place(7352401, "City Center", "P", "PPL", "PK"), _place(1168579, "Pakistan", "A", "PCLI", "PK")]
+    concepts, relations = _load(places, {"1168579": ["7352401"]})
+    assert "7352401" in concepts and relations == [("7352401", "partOf", "1168579")]

@@ -26,11 +26,6 @@ class GeoNamesLoader(AbstractLoader):
         if self.mode == 'db' and self.geonames_data_exists:
              self.id_term_map = self.pickle_manager.load(self.map_cache_filepath)
         
-        with open(self.config['local_files']['geonames_ignore'], 'r') as f:
-            # Strip newlines and lower-case for a robust, case-insensitive
-            # membership test: readlines() previously kept the trailing "\n",
-            # so "city center\n" never matched the newline-free GeoNames name.
-            self.ignore_names = {line.strip().lower() for line in f if line.strip()}
         with open(self.config['local_files']['geonames_feature_codes'], 'r') as f:
             self.feature_codes = json.load(f)
         with open(self.config['local_files']['geonames_links'], 'r') as f:
@@ -69,9 +64,6 @@ class GeoNamesLoader(AbstractLoader):
                     for line in tqdm(reader, desc="Processing GeoNames", disable=not self.verbose):
                         n_id, name, _, translations, _, _, feature_class, feature_code = line[
                             :8]  # https://download.geonames.org/export/dump/readme.txt
-
-                        if name.strip().lower() in self.ignore_names:
-                            continue
 
                         # 'A' is country, state, region: http://www.geonames.org/export/codes.html
                         if feature_class == 'A':

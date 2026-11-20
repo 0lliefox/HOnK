@@ -51,7 +51,6 @@ local_files:
 
   geonames: 'supporting_files/kb/GeoNames/all_countries.csv'
   geonames_hierarchy: 'supporting_files/kb/GeoNames/hierarchy.json'
-  geonames_ignore: 'supporting_files/kb/GeoNames/ignored_places.txt'
   geonames_feature_codes: 'supporting_files/kb/GeoNames/feature_map.json'
   geonames_links: 'supporting_files/kb/GeoNames/geo_links.json'
 
