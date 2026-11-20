@@ -50,6 +50,47 @@ def item_relation(class_type, note):
     return 'neqTo' if CONFUSABLE_NOTE.search(note) else None
 
 
+# Relations that say what form a word is ("plural of mouse", "alternative spelling of colour"). Wiktionary states
+# them on a form-of definition line, which wiktextract stores as a sense, but they hold of the word wherever they are
+# stated, so v1.6.1 reads them from senses too, onto the word (Oliver, 20 Nov 2026). The other relations a sense
+# states (synonyms, antonyms, hypernyms, ...) hold of that meaning only and are not read: v1.6.1 has no Wiktionary
+# sense nodes to state them of.
+WORD_FORM_RELATIONS = frozenset({'form_of', 'alt_of'})
+# An alternative-form sense tagged "abbreviation" (Wiktionary's abbreviation, acronym, initialism, clipping, ellipsis
+# and contraction templates) names the words it abbreviates (USA: United States Army), which are no spelling of it:
+# formOf would state a falsehood (and the curated layer reads formOf as synonymy: "in formOf inch"). Not read.
+NOT_A_FORM = {'alt_of': ('abbreviation',)}
+
+
+def form_targets(sense, items, is_entry=None):
+    """The words a form-of or alternative-form sense names. One target is the target. Several whose ", "-join is in
+    the sense's gloss are one target wiktextract split at its commas, sometimes with gloss text after it ("heating",
+    "ventilation", "and air conditioning"): which is the target cannot be read, so none is. Several otherwise are
+    several targets ("license or licence"), of which those that have an entry are kept (*is_entry*), not a split-off
+    phrase ("for humorous")."""
+    words = [item.get('word') for item in items if item.get('word')]
+    if len(words) < 2:
+        return items
+    if ", ".join(words) in " ".join(sense.get('glosses') or []):
+        return []
+    return [item for item in items if is_entry is None or is_entry(item.get('word'))]
+
+
+def relation_items(entry, class_type, is_entry=None):
+    """The items an entry gives for a relation, all stated of the word: its entry-level list, as v1.6.0 read it, and,
+    for a form relation (WORD_FORM_RELATIONS), the items of each sense that states it (form_targets), but for senses
+    whose tags say they are no form of it (NOT_A_FORM). Up to v1.6.0 only the entry level was read: of the dump, 526,165
+    form_of and 167,589 alt_of items inside senses (against 3 entry-level form_of lists), though the mapping maps them."""
+    yield from entry.get(class_type) or []
+    if class_type not in WORD_FORM_RELATIONS:
+        return
+    for sense in entry.get('senses') or []:
+        tags = sense.get('tags') or ()
+        if any(t in tags for t in NOT_A_FORM.get(class_type, ())):
+            continue
+        yield from form_targets(sense, sense.get(class_type) or [], is_entry)
+
+
 def definition(sense):
     """A sense's own definition: its last gloss (wiktextract gives a subsense its parent's gloss first). Read only to
     parse a form-of sense; no definition is written to the graph."""
@@ -183,7 +224,7 @@ class WiktionaryLoader(AbstractLoader):
                         continue
 
                     for class_type in list(self.edge_mappings.keys()):
-                        for s_obj in data.get(class_type, []):
+                        for s_obj in relation_items(data, class_type, word_to_pos.__contains__):
                             c_item = s_obj.get('word')
                             if not c_item or not is_term(c_item):
                                 continue

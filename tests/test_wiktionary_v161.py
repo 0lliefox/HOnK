@@ -140,3 +140,28 @@ def test_a_words_classes_and_inflection_are_its_own():
     assert 'Name' not in classes['cat'] and classes['cat'] == {'CountableNoun'}
     assert classes['mouse'] >= {'CountableNoun', 'IntransitiveVerb', 'TransitiveVerb'}
     assert classes['Pond'] == {'ProperNoun'}       # the page's categories are no entry's: two entries of its family
+
+
+def test_a_form_relation_stated_in_a_sense_holds_of_the_word():
+    """Wiktionary states what form a word is on a form-of definition line, which wiktextract stores as a sense; v1.6.0
+    read only entry-level lists, so 526,165 form_of and 167,589 alt_of items were never read, though the mapping maps
+    them (formOf). They hold of the word wherever they are stated. Not read: an alternative-form sense tagged
+    abbreviation (USA is no spelling of United States Army), a target wiktextract split at its commas, and the other
+    relations a sense states, which hold of that meaning only (no sense nodes in v1.6.1)."""
+    entries = [
+        _entry('mice', 'noun', senses=[{'tags': ['form-of', 'plural'], 'form_of': [{'word': 'mouse'}],
+                                        'glosses': ['plural of mouse']}]),
+        _entry('colour', 'noun', senses=[{'tags': ['alt-of'], 'alt_of': [{'word': 'color'}],
+                                          'glosses': ['Alternative spelling of color']}]),
+        _entry('USA', 'name', senses=[{'tags': ['abbreviation', 'alt-of'], 'alt_of': [{'word': 'United States Army'}],
+                                       'glosses': ['Initialism of United States Army.']}]),
+        _entry('HVAC', 'noun', senses=[{'tags': ['alt-of'],
+                                        'alt_of': [{'word': 'heating'}, {'word': 'ventilation'},
+                                                   {'word': 'and air conditioning'}],
+                                        'glosses': ['heating, ventilation, and air conditioning']}]),
+        _entry('cat', 'noun', senses=[{'synonyms': [{'word': 'bitch'}], 'glosses': ['A spiteful woman.']}]),
+        _entry('mouse', 'noun'), _entry('color', 'noun'), _entry('heating', 'noun'), _entry('ventilation', 'noun'),
+        _entry('bitch', 'noun'), _entry('United States Army', 'name')]
+    _, relations, _ = _load(entries)
+    assert sorted((s, r, o) for s, r, o, _ in relations) == [('colour', 'alt_of', 'color'),
+                                                            ('mice', 'form_of', 'mouse')]
