@@ -21,13 +21,39 @@ LOC_CODES = {
     "P.PPLL": "populated locality: an area similar to a locality (of indefinite boundaries)",
 }
 GPE_CLASSES = ("A", "P")
+# FAC (facility: a functional, primarily man-made structure: buildings, airports, roads, railways, bridges, tunnels,
+# dams, canals, ports; ACE 2005, OntoNotes 5). Oliver, 16 Nov 2026, from a code table checked before any build: every
+# code of class S (spot, building, farm) and R (road, railroad) but these, natural or no structure, which stay LOC,
+NOT_FAC_CODES = {
+    "S.CAVE": "cave(s): a natural underground passageway or chamber",
+    "S.BUR": "burial cave(s): a cave used for human burials",
+    "R.TNLN": "natural tunnel: a cave that is open at both ends",
+    "S.RKRY": "rookery: a breeding place of a colony of birds or seals",
+    "S.OBPT": "observation point: a wildlife or scenic observation point",
+    "S.ZNF": "free trade zone: an area, usually a section of a port, where goods may be received without duties",
+    "S.WRCK": "wreck: the site of the remains of a wrecked vessel",
+}
+FAC_CLASSES = ("S", "R")
+# and these man-made works of other classes (water, area), reservoirs and parks among them (Oliver's ruling).
+FAC_CODES = frozenset({
+    "H.CNL", "H.CNLA", "H.CNLB", "H.CNLD", "H.CNLI", "H.CNLN", "H.CNLQ", "H.CNLSB", "H.CNLX",     # canals, aqueducts
+    "H.DCK", "H.DCKB",                                                                          # docks
+    "H.DTCH", "H.DTCHD", "H.DTCHI", "H.DTCHM",                                                  # ditches
+    "H.TNLC", "H.RSVT", "H.WLL", "H.WLLQ", "H.WLLS",                                            # canal tunnel, tanks, wells
+    "H.RSV", "H.RSVI",                                                                          # reservoirs
+    "L.PRT", "L.MILB", "L.NVB", "L.AMUS", "L.PRK",                                              # ports, bases, parks
+})
 
 
 def place_type(feature_class, feature_code):
-    """'GPE' or 'LOC' for a GeoNames place. Up to v1.6.0 class A alone was GPE, so 4.83M cities, towns and villages
-    were LOC, the type defined as non-GPE (Newcastle upon Tyne LOC)."""
-    if feature_class in GPE_CLASSES and f"{feature_class}.{feature_code}" not in LOC_CODES:
+    """'GPE', 'FAC' or 'LOC' for a GeoNames place. Up to v1.6.0 class A alone was GPE, so 4.83M cities, towns and
+    villages were LOC, the type defined as non-GPE (Newcastle upon Tyne LOC); and HOnK had no FAC, so 2.7M buildings,
+    roads, bridges, dams and canals were LOC too."""
+    code = f"{feature_class}.{feature_code}"
+    if feature_class in GPE_CLASSES and code not in LOC_CODES:
         return "GPE"
+    if (feature_class in FAC_CLASSES and code not in NOT_FAC_CODES) or code in FAC_CODES:
+        return "FAC"
     return "LOC"
 
 

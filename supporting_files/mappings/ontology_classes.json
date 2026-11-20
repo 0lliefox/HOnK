@@ -468,7 +468,8 @@
     "properties": [],
     "classes": {
       "LOC": {},
-      "GPE": {}
+      "GPE": {},
+      "FAC": {}
     }
   },
   "Property": {

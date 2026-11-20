@@ -85,3 +85,21 @@ def test_a_city_is_a_gpe_and_a_section_of_one_or_a_mountain_is_not():
     concepts, _ = _load(places, {})
     assert {k: v[1] for k, v in concepts.items()} == {"2641170": "GPE", "2635167": "GPE", "6690770": "LOC",
                                                        "2634359": "LOC", "3333178": "GPE"}
+
+
+def test_a_building_road_or_canal_is_a_fac_and_a_cave_is_not():
+    """FAC, OntoNotes' third type beside GPE and LOC (a functional, primarily man-made structure): v1.6.0 had none and
+    typed 2.7M buildings, farms, bridges, dams, stations, roads and railways LOC, the type for places that are neither
+    GPE nor facility (mountains, rivers, regions). Oliver's code table of 16 Nov 2026."""
+    places = [_place(6296620, "Newcastle Central Station", "S", "RSTN"), _place(2643743, "A1", "R", "RD"),
+              _place(2654321, "Grand Union Canal", "H", "CNL"), _place(2650000, "Dan yr Ogof", "S", "CAVE"),
+              _place(2655000, "Kielder Water", "H", "RSV"), _place(2656000, "River Tyne", "H", "STM")]
+    concepts, _ = _load(places, {})
+    assert {k: v[1] for k, v in concepts.items()} == {"6296620": "FAC", "2643743": "FAC", "2654321": "FAC",
+                                                       "2650000": "LOC", "2655000": "FAC", "2656000": "LOC"}
+
+
+def test_fac_is_declared_beside_gpe_and_loc():
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "supporting_files", "mappings",
+                           "ontology_classes.json")) as f:
+        assert set(json.load(f)["Dimensions"]["classes"]) == {"LOC", "GPE", "FAC"}
