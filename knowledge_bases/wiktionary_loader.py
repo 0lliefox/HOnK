@@ -8,6 +8,18 @@ from tqdm import tqdm
 from .abstract_loader import AbstractLoader
 
 
+# What a relation item's word is when wiktextract did not read a term: wiki markup or a namespace link left in it
+# ("dog [⇒ thesaurus] (slang)", "transmission[Appendix:Glossary", "See Thesaurus:bird").
+MARKUP = re.compile(r"[\[\]§⇒]|\b(?:Thesaurus|Appendix|Category|Wikisaurus|Citations|Reconstruction):")
+
+
+def is_term(word):
+    """Whether a relation item's word is a term: it has a letter or a digit (a list separator such as ";" has none)
+    and no wiki markup (MARKUP). Up to v1.6.0 such words were nodes: ";" was an end of 1,292 statements (free eq ;)
+    and typed with about 50 classes."""
+    return bool(re.search(r"\w", word)) and not MARKUP.search(word)
+
+
 class WiktionaryLoader(AbstractLoader):
     def __init__(self, builder):
         super().__init__(builder)
@@ -124,7 +136,7 @@ class WiktionaryLoader(AbstractLoader):
                     for class_type in list(self.edge_mappings.keys()):
                         for s_obj in data.get(class_type, []):
                             c_item = s_obj.get('word')
-                            if not c_item:
+                            if not c_item or not is_term(c_item):
                                 continue
 
                             sense = s_obj.get('sense', '')

@@ -65,3 +65,12 @@ def test_a_thesaurus_page_is_not_a_word():
                   synonyms=[{'word': 'slapper'}, {'word': 'NB: All terms are usually pejorative unless stated otherwise.'}])
     concepts, relations, _ = _load([page, _entry('slapper', 'noun')])
     assert relations == [] and not [c for c in concepts if c[0] == 'promiscuous woman']
+
+
+def test_markup_and_separators_are_no_relation_targets():
+    """wiktextract leaves some list separators and markup in relation items, and v1.6.0 made each a node: ";" was an
+    end of 1,292 statements (free eq ;), cat eq "dog [⇒ thesaurus] (slang)", gearbox partOf
+    "transmission[Appendix:Glossary"."""
+    cat = _entry('cat', 'noun', synonyms=[{'word': ';'}, {'word': 'dog [⇒ thesaurus] (slang)'}, {'word': 'moggy'}])
+    _, relations, _ = _load([cat, _entry('moggy', 'noun')])
+    assert {r[2] for r in relations} == {'moggy'}
