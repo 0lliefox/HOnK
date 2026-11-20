@@ -283,11 +283,11 @@ class WiktionaryLoader(AbstractLoader):
         """
         target_poses = word_to_pos.get(c_item)
         if class_type in {'related', 'derived'}:
-            return list(target_poses) if target_poses else []
+            return sorted(target_poses) if target_poses else []
         if target_poses and source_pos in target_poses:
             return [source_pos]
         if target_poses:
-            return list(target_poses)
+            return sorted(target_poses)
         # A target without an entry: nothing says what it is, so it takes Concept, HOnK's class for a concept of no
         # known part of speech (as ConceptNet's untyped concepts). Up to v1.6.0 it took the source word's class:
         # 75,733 targets typed wrongly (";" an Adjective, a Name and a Verb).

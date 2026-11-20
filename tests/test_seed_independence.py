@@ -41,3 +41,29 @@ def test_the_wordnet_loader_writes_alike_under_any_seed():
                           mappings=os.path.join(REPO, "supporting_files", "mappings", "wn_edge_mappings.json"))
     runs = [_run(code, seed) for seed in (0, 1, 12345)]
     assert runs[0] and runs[0] == runs[1] == runs[2]
+
+
+WIKTIONARY = """
+import json, sys
+sys.path[:0] = [{repo!r}, {here!r}]
+from test_wiktionary_v161 import _load, _entry
+# Targets without the source's part of speech fan out to all of theirs: a set, so their order is the seed's.
+entries = [_entry('free', 'adj', synonyms=[{{'word': 'release'}}, {{'word': 'gratis'}}]),
+           _entry('release', 'verb'), _entry('release', 'noun'), _entry('release', 'name'),
+           _entry('gratis', 'adv'), _entry('gratis', 'noun'), _entry('gratis', 'verb'), _entry('gratis', 'intj'),
+           _entry('walked', 'verb', senses=[{{'tags': ['form-of', 'participle', 'past'], 'form_of': [{{'word': 'walk'}}],
+                                             'glosses': ['simple past and past participle of walk']}}])]
+import knowledge_bases.wiktionary_loader as w
+seen = []
+real = w.WiktionaryLoader.get_or_create_concept
+w.WiktionaryLoader.get_or_create_concept = lambda self, term, pos, cursor=None, sense=None: (seen.append((term, pos)),
+                                                                                              real(self, term, pos, cursor, sense))[1]
+_load(entries)
+print(seen)
+"""
+
+
+def test_the_wiktionary_loader_writes_alike_under_any_seed():
+    code = WIKTIONARY.format(repo=REPO, here=HERE)
+    runs = [_run(code, seed) for seed in (0, 1, 12345)]
+    assert runs[0] and runs[0] == runs[1] == runs[2]
