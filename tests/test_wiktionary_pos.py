@@ -25,8 +25,9 @@ def test_synonym_is_pos_preserving_when_target_has_source_pos():
     assert _loader().resolve_target_pos("free", "Verb", "synonyms", w2p) == ["Verb"]
 
 
-def test_synonym_unknown_target_falls_back_to_source_pos():
-    assert _loader().resolve_target_pos("zzzunknown", "Noun", "synonyms", {}) == ["Noun"]
+def test_synonym_unknown_target_is_a_concept_not_the_source_pos():
+    # v1.6.1: a target without an entry is typed Concept; v1.6.0 gave it the source's class (";" an Adjective).
+    assert _loader().resolve_target_pos("zzzunknown", "Noun", "synonyms", {}) == ["Concept"]
 
 
 def test_derived_uses_target_pos_cross_pos():

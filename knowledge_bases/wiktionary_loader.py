@@ -20,6 +20,8 @@ def is_term(word):
     return bool(re.search(r"\w", word)) and not MARKUP.search(word)
 
 
+# The class of a relation's target that has no entry: HOnK's class for a concept of no known part of speech.
+UNKNOWN_CLASS = 'Concept'
 # Lists of words related by form or origin (Wiktionary's "Derived terms" and "Related terms" sections), whose note
 # names the list, not one of the word's senses.
 WORD_LISTS = frozenset({'derived', 'related'})
@@ -214,8 +216,9 @@ class WiktionaryLoader(AbstractLoader):
         - other relations (synonym, antonym, hypernym, meronym, troponym, ...):
           POS-preserving when the target actually has the source POS (the common
           case, and avoids fanning out to every sense of a multi-POS target);
-          otherwise use the target's real POS(es); if the target is unknown, fall
-          back to the source POS as a best effort rather than dropping the edge.
+          otherwise use the target's real POS(es); if the target is unknown,
+          Concept (UNKNOWN_CLASS): Wiktionary states the link, but nothing says what
+          the target is.
         """
         target_poses = word_to_pos.get(c_item)
         if class_type in {'related', 'derived'}:
@@ -224,7 +227,10 @@ class WiktionaryLoader(AbstractLoader):
             return [source_pos]
         if target_poses:
             return list(target_poses)
-        return [source_pos]
+        # A target without an entry: nothing says what it is, so it takes Concept, HOnK's class for a concept of no
+        # known part of speech (as ConceptNet's untyped concepts). Up to v1.6.0 it took the source word's class:
+        # 75,733 targets typed wrongly (";" an Adjective, a Name and a Verb).
+        return [UNKNOWN_CLASS]
 
     def extract_classes(self, categories, found_poses, searchable_classes):
         for category in categories:
