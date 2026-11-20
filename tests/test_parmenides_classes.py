@@ -51,3 +51,13 @@ def test_every_word_lists_class_is_declared():
 def test_the_units_are_units_of_measure():
     assert os.path.exists(os.path.join(ROOT, 'supporting_files', 'parmenides', 'measures', 'unit_of_measure.txt'))
     assert 'UnitOfMeasure' in _declared()
+
+
+def test_no_verb_is_listed_as_an_adjective():
+    """modal_adjectives.txt held the verbs expect, plan, schedule and anticipate, so each was typed Adjective (and JJ)
+    beside its participles expected, planned, scheduled, anticipated; every source has them as verbs."""
+    path = os.path.join(ROOT, 'supporting_files', 'parmenides', 'adjectives', 'modal_adjectives.txt')
+    with open(path) as f:
+        words = {line.strip() for line in f if line.strip()}
+    assert not words & {'expect', 'plan', 'schedule', 'anticipate'}
+    assert {'expected', 'planned', 'scheduled', 'anticipated'} <= words
