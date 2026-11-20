@@ -264,8 +264,10 @@
                 "CognitionNoun": {},
                 "CommunicationNoun": {},
                 "EventNoun": {
-                  "DisruptionNoun": {}
+                  "DisruptionNoun": {},
+                  "EventClassifierHeadNoun": {}
                 },
+                "FieldLabelNoun": {},
                 "FeelingNoun": {},
                 "FoodNoun": {},
                 "GroupNoun": {},
@@ -418,7 +420,10 @@
               "ReflexiveVerb": {},
               "StativeVerb": {},
               "TransitiveVerb": {},
-              "MotionVerb": {},
+              "MotionVerb": {
+                "MovementVerb": {}
+              },
+              "OtherVerb": {},
               "MeansVerb": {},
               "StateVerb": {},
               "MaterialisationVerb": {},
@@ -427,11 +432,16 @@
               "TypedVerb": {
                 "BodyVerb": {},
                 "ChangeVerb": {
-                  "LifecycleOutcomeVerb": {}
+                  "LifecycleOutcomeVerb": {},
+                  "ServiceChangeVerb": {}
                 },
+                "CausalSignalVerb": {},
+                "OccurrenceVerb": {},
+                "ServiceActivityVerb": {},
                 "CognitionVerb": {},
                 "CommunicationVerb": {
-                  "ReportingVerb": {}
+                  "ReportingVerb": {},
+                  "PredictionVerb": {}
                 },
                 "CompetitionVerb": {},
                 "ConsumptionVerb": {},
@@ -460,7 +470,9 @@
       },
       "Dependency": {
         "properties": [],
-        "classes": {}
+        "classes": {
+          "NonVerbTypes": {}
+        }
       }
     }
   },
