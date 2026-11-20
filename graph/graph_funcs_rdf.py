@@ -88,7 +88,7 @@ class RDFGraphManager(GraphManager):
             self.create_sub_classes(parent, children, g, parent_uri)
 
     def create_sub_classes(self, parent, children, g, parent_uri):
-        ignored_keys = ['classes', 'sameAs']
+        ignored_keys = ['classes']
         for child in children:
             child_uri = self.ns[child]
             g.add((child_uri, RDF.type, OWL.Class))
@@ -98,8 +98,6 @@ class RDFGraphManager(GraphManager):
             elif child not in ignored_keys and len(children[child]) > 0:
                 self.create_sub_classes(parent, children[child], g, child_uri)
 
-            if len(children[child]) > 0 and 'sameAs' in children[child]:
-                self.equivalent_classes[child] = [child, children[child]['sameAs']]
 
     @timer(log=False, threaded=False, independent=True, memory=False)
     def add_concept_to_graph(self, term, pos, sense=None, cid=None):
@@ -110,8 +108,7 @@ class RDFGraphManager(GraphManager):
         if cid is not None:
             self.id_to_uri[cid] = uri
 
-        for i_pos in self.equivalent_classes.get(pos, [pos]):
-            self.g.add((uri, RDF.type, self.ns[i_pos]))
+        self.g.add((uri, RDF.type, self.ns[pos]))
         self.g.add((uri, RDFS.label, RDFLiteral(term, datatype=XSD.string)))
 
         # Fix A: link a sense node to the bare-lemma hub via `withSense` (annotation

@@ -54,7 +54,6 @@ class GraphManager(ABC):
         # populated during ingestion (graph mode). DB mode derives it from the sense column.
         self.node_supersense = {}
 
-        self.equivalent_classes = {}
         self.id_to_uri = {}
         self.annotation_property_list = {}
         self.prop_id = {}
