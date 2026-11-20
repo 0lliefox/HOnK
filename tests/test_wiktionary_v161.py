@@ -102,3 +102,41 @@ def test_intransitive_verbs_are_named_as_wiktionary_names_them():
     assert '"IntransitiveVerb"' in text and 'Instransitive' not in text
     concepts, _, _ = _load([_entry('sleep', 'verb', senses=[{'categories': ['English intransitive verbs']}])])
     assert ('sleep', 'IntransitiveVerb') in concepts
+
+
+def test_a_words_classes_and_inflection_are_its_own():
+    """Up to v1.6.0 a word's classes and properties came from any category whose text held a class or property name,
+    entry-level ones included, which wiktextract gives for the whole page: cat was a Name (taxon maintenance
+    categories), mouse plural ("English nouns with irregular plurals"), cupcake past ("en:Cakes and pastries"); and
+    inflection was read from a field no entry has. Now: classes from an entry's senses (an exact "English <class>s"
+    category or a tag), and from the page's categories only when the entry is the page's one entry of its
+    part-of-speech family; inflection from each form-of sense's tags. Real entries of the dump, trimmed."""
+    entries = [
+        _entry('mice', 'noun', categories=['English noun forms'],
+               senses=[{'tags': ['form-of', 'plural'], 'form_of': [{'word': 'mouse'}],
+                        'glosses': ['plural of mouse']}]),
+        _entry('walked', 'verb', senses=[{'tags': ['form-of', 'participle', 'past'], 'form_of': [{'word': 'walk'}],
+                                          'glosses': ['simple past and past participle of walk']}]),
+        _entry('eaten', 'verb', senses=[{'tags': ['form-of', 'participle', 'past'], 'form_of': [{'word': 'eat'}],
+                                         'glosses': ['past participle of eat']}]),
+        _entry('mouse', 'noun', categories=['English countable nouns', 'English nouns with irregular plurals',
+                                            'Entries using missing taxonomic name (species)'], senses=[{}]),
+        _entry('mouse', 'verb', categories=['English countable nouns', 'English nouns with irregular plurals'],
+               senses=[{'tags': ['intransitive'], 'categories': ['English intransitive verbs']},
+                       {'tags': ['transitive'], 'categories': ['English transitive verbs']}]),
+        _entry('cupcake', 'noun', categories=['en:Cakes and pastries', 'English countable nouns'], senses=[{}]),
+        _entry('cat', 'noun', categories=['Entries using missing taxonomic name (genus)', 'English countable nouns'],
+               senses=[{}]),
+        _entry('Pond', 'name', categories=['English countable nouns', 'English proper nouns'], senses=[{}]),
+        _entry('Pond', 'name', categories=['English countable nouns', 'English proper nouns'], senses=[{}]),
+    ]
+    concepts, _, properties = _load(entries)
+    classes = {}
+    for term, pos in concepts:
+        classes.setdefault(term, set()).add(pos)
+    assert ('mice', 'plural') in properties and ('walked', 'past participle') in properties
+    assert ('walked', 'past') in properties and ('eaten', 'past') not in properties   # the gloss decides
+    assert ('mouse', 'plural') not in properties and ('cupcake', 'past') not in properties
+    assert 'Name' not in classes['cat'] and classes['cat'] == {'CountableNoun'}
+    assert classes['mouse'] >= {'CountableNoun', 'IntransitiveVerb', 'TransitiveVerb'}
+    assert classes['Pond'] == {'ProperNoun'}       # the page's categories are no entry's: two entries of its family

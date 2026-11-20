@@ -2,6 +2,7 @@ import itertools
 import json
 import logging
 import re
+from collections import Counter
 
 from tqdm import tqdm
 
@@ -49,12 +50,71 @@ def item_relation(class_type, note):
     return 'neqTo' if CONFUSABLE_NOTE.search(note) else None
 
 
+def definition(sense):
+    """A sense's own definition: its last gloss (wiktextract gives a subsense its parent's gloss first). Read only to
+    parse a form-of sense; no definition is written to the graph."""
+    glosses = sense.get('glosses') or []
+    return glosses[-1] if glosses else None
+
+
+def class_names(tree):
+    """Every class name in a part of ontology_classes.json (keys at every depth, the file's layout keys aside)."""
+    names = []
+    for key, sub in tree.items():
+        if key in ('classes', 'properties'):
+            continue
+        names.append(key)
+        if isinstance(sub, dict):
+            names += class_names(sub.get('classes', sub) if 'classes' in sub else sub)
+    return names
+
+
+def category_of(class_name):
+    """The Wiktionary category that names a class of English words: 'English', then the class's words with the last
+    made plural ('CountableNoun' -> 'English countable nouns', 'MaleGivenName' -> 'English male given names',
+    'PluraliaTantum' -> 'English pluralia tantum')."""
+    words = re.sub(r'([a-z](?=[A-Z])|[A-Z](?=[A-Z][a-z]))', r'\1 ', class_name).lower().split(' ')
+    last = words[-1]
+    if last != 'tantum':
+        if last.endswith('y') and len(last) > 1 and last[-2] not in 'aeiou':
+            last = last[:-1] + 'ies'
+        else:
+            last += 'es' if last.endswith(('s', 'x', 'ch', 'sh')) else 's'
+    return 'English ' + ' '.join(words[:-1] + [last])
+
+
+def inflection(tags, properties, gloss=None):
+    """The inflection a form-of sense's tags give (wiktextract: mice ['form-of', 'plural'], eaten ['form-of',
+    'participle', 'past']), among *properties*, the word's part of speech's own: a participle with its tense is a
+    "present participle" or "past participle".
+
+    wiktextract gives a regular verb's "simple past and past participle of walk" the tags of "past participle of eat"
+    (participle, past), so the sense's *gloss* decides: such a sense is both "past" and "past participle". A verb's
+    "third-person" is the third-person singular present (walks, is), the one form English marks for person: "are",
+    "third-person plural simple present of be", is not one."""
+    found = {tag for tag in tags if tag in properties}
+    if 'third-person' in found and 'singular' not in tags:
+        found.discard('third-person')
+    if 'participle' in found:
+        for tense in ('present', 'past'):
+            if tense in found and f"{tense} participle" in properties:
+                found -= {tense, 'participle'}
+                found.add(f"{tense} participle")
+                if tense == 'past' and gloss and gloss.lower().startswith('simple past and past participle'):
+                    found.add('past')
+                break
+    return found
+
+
 class WiktionaryLoader(AbstractLoader):
     def __init__(self, builder):
         super().__init__(builder)
         self.source = "Wiktionary"
         self.edge_mappings = self.get_mappings(["edge"])
-        self.cached_lemma_data = {} # Cache for pre-compiled regex patterns and class names
+        self.word_class_cache = {}           # part of speech -> the categories, tags and properties of its words
+        tags_path = self.config['local_files'].get('wiktionary_tag_mappings_file')
+        self.tag_mappings = {k: v for k, v in json.load(open(tags_path, encoding='utf-8')).items()
+                             if not k.startswith('__')} if tags_path else {}
         self.verbose = self.config['general']['verbose']
 
     def parse_data(self):
@@ -80,6 +140,10 @@ class WiktionaryLoader(AbstractLoader):
             key: {self.get_mapped_pos(item['pos']) for item in group}
             for key, group in itertools.groupby(sorted(entries, key=lambda x: x['word']), key=lambda x: x['word'])
         }
+        # How many of a page's entries are of each part-of-speech family: an entry-level category belongs to the page
+        # (wiktextract), so it is an entry's only when the entry is the page's one entry of its family.
+        family_counts = Counter((item.get('word'), self.family_of(self.get_mapped_pos(item.get('pos'))))
+                                for item in entries)
 
         def iterate_over_file(cursor=None):
             for data in tqdm(entries, desc="Processing Wiktionary Entries", disable=not self.verbose):
@@ -89,75 +153,31 @@ class WiktionaryLoader(AbstractLoader):
                 if not term or not self.does_term_matches_language(lang):
                     continue
 
-                found_poses = set()
-                found_props = set()
-                pos = data.get('pos')
-                
-                # Use normalise_data to get standardised POS, but we only need the POS here
-                _, standardised_pos = self.normalise_data(term, pos)
-
-                current_lemma_data = self.cached_lemma_data.get(standardised_pos)
-
-                if not current_lemma_data:
-                    if standardised_pos in self.graph_manager.lemma_mappings:
-                        lemmas = self.graph_manager.lemma_mappings[standardised_pos]
-                        all_class_names = self.builder.get_all_keys(lemmas['classes'])
-                        all_properties = lemmas['properties']
-
-                        searchable_classes = []
-                        for class_name in all_class_names:
-                            search_term = re.sub(r'([a-z](?=[A-Z])|[A-Z](?=[A-Z][a-z]))', r'\1 ', class_name).lower()
-                            pattern = r'\b' + re.escape(search_term)
-                            searchable_classes.append((re.compile(pattern, re.IGNORECASE), class_name))
-
-                        searchable_properties = []
-                        for prop_name in all_properties:
-                            pattern = r'\b' + re.escape(prop_name)
-                            searchable_properties.append(re.compile(pattern, re.IGNORECASE))
-
-                        current_lemma_data = {
-                            'searchable_classes': searchable_classes,
-                            'searchable_properties': searchable_properties,
-                            'all_properties': all_properties  # Keep original for post-processing
-                        }
-                        self.cached_lemma_data[standardised_pos] = current_lemma_data
-                    else:
-                        # If standardised_pos is not in lemma_mappings, we still need to cache this fact
-                        current_lemma_data = {
-                            'searchable_classes': [],
-                            'searchable_properties': [],
-                            'all_properties': []
-                        }
-                        self.cached_lemma_data[standardised_pos] = current_lemma_data
-
-                searchable_classes = current_lemma_data['searchable_classes']
-                searchable_properties = current_lemma_data['searchable_properties']
-                all_properties = current_lemma_data['all_properties']
-
-                if searchable_classes:  # Only extract if there are classes to search for
-                    categories = data.get('categories', [])
-                    self.extract_classes(categories, found_poses, searchable_classes)
-
-                    tags = data.get('tags', [])
-                    self.extract_properties(categories + tags, found_props, searchable_properties, all_properties)
-                else:
-                    found_poses.add(standardised_pos)
-
-                senses = data.get('senses', [])
-                for sense in senses:
-
-                    # Search through glosses to find extra POS tags
-                    if searchable_classes:
-                        self.extract_classes(sense.get('categories', []), found_poses, searchable_classes)
-
-                if len(found_poses) == 0:
-                    found_poses.add(standardised_pos)
-
+                # A word's classes and inflection, from its senses (word_classes). Up to v1.6.0 they came from any
+                # category whose text contained a class or property name, entry-level ones included, which wiktextract
+                # gives for the whole page: cat was a Name (taxon maintenance categories), mouse plural ("English nouns
+                # with irregular plurals"), cupcake past ("en:Cakes and pastries"); and inflection was read from a field
+                # no entry has: mice was not plural, walked no past participle.
+                _, standardised_pos = self.normalise_data(term, data.get('pos'))
+                classes = self.word_classes(standardised_pos)
+                found_poses, found_props = set(), set()
+                if family_counts[(term, classes['family'])] == 1:
+                    # The page's category is this entry's: no other entry of the page is of its family (mouse, noun
+                    # and verb: countable is the noun's; pond, noun and proper noun: "proper nouns" is neither's)
+                    for category in data.get('categories', ()):
+                        found_poses.update(classes['categories'].get(category, ()))
+                for sense in data.get('senses', []):
+                    for category in sense.get('categories', ()):
+                        found_poses.update(classes['categories'].get(category, ()))
+                    tags = sense.get('tags', ())
+                    for tag in tags:
+                        found_poses.update(classes['tags'].get(tag, ()))
+                    if 'form-of' in tags:
+                        found_props |= inflection(tags, classes['properties'], definition(sense))
                 if not found_poses:
-                    logging.warning(f"No POS tags found for '{term}'")
-                    continue
+                    found_poses.add(standardised_pos)
 
-                for pos in found_poses:
+                for pos in sorted(found_poses):
                     main_concept_id = self.get_or_create_concept(term, pos, cursor)
                     if not main_concept_id and self.mode == 'db':
                         continue
@@ -190,7 +210,7 @@ class WiktionaryLoader(AbstractLoader):
                                         },
                                         rel_type, 1.0, cursor)
 
-                    for prop in found_props:
+                    for prop in sorted(found_props):
                         self.add_property({'id': main_concept_id, 'term': term}, prop, True, cursor)
 
         if self.mode == 'db':
@@ -232,25 +252,27 @@ class WiktionaryLoader(AbstractLoader):
         # 75,733 targets typed wrongly (";" an Adjective, a Name and a Verb).
         return [UNKNOWN_CLASS]
 
-    def extract_classes(self, categories, found_poses, searchable_classes):
-        for category in categories:
-            for pattern, original_class_name in searchable_classes:
-                if pattern.search(category):
-                    found_poses.add(original_class_name)
+    def family_of(self, pos):
+        """The part of speech of ontology_classes.json whose classes *pos* is among (ProperNoun -> Noun), or None."""
+        families = self.graph_manager.lemma_mappings
+        if pos in families:
+            return pos
+        return next((name for name, spec in families.items() if pos in class_names(spec.get('classes', {}))), None)
 
-    def extract_properties(self, categories, found_props, searchable_properties, all_properties):
-        if searchable_properties:
-            for category in categories:
-                for idx, pattern in enumerate(searchable_properties):
-                    if pattern.search(category):
-                        found_props.add(all_properties[idx])
-
-        if 'participle' in found_props:
-            if 'present' in found_props:
-                found_props.add('present participle')
-                found_props.remove('present')
-                found_props.remove('participle')
-            elif 'past' in found_props:
-                found_props.add('past participle')
-                found_props.remove('past')
-                found_props.remove('participle')
+    def word_classes(self, pos):
+        """For words of part of speech *pos*: {'family', 'categories': {category: classes}, 'tags': {tag: classes},
+        'properties': inflection names}. The classes are those under *pos*'s part of speech in ontology_classes.json
+        (a ProperNoun's are a Noun's): a class is named by the Wiktionary category category_of gives, or by a sense
+        tag of wk_tag_mappings.json. The properties are the part of speech's own."""
+        if pos not in self.word_class_cache:
+            families = self.graph_manager.lemma_mappings
+            family = self.family_of(pos)
+            spec = families.get(family, {}) if family else {}
+            names = class_names(spec.get('classes', {}))
+            categories = {}
+            for name in names:
+                categories.setdefault(category_of(name), []).append(name)
+            self.word_class_cache[pos] = {'family': family, 'categories': categories,
+                                          'tags': self.tag_mappings.get(family, {}),
+                                          'properties': set(spec.get('properties', ()))}
+        return self.word_class_cache[pos]

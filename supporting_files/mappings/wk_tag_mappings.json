@@ -1,0 +1,24 @@
+{
+  "__doc": "Wiktionary sense tags (wiktextract's senses[].tags) that name a grammatical class of the word, by the part of speech whose classes they are. A word's classes come from its senses only: these tags, and categories named exactly 'English <class>s' (wiktionary_loader.py). Inflection is read from form-of senses' tags whose names are the part of speech's properties (plural, past, participle, ...).",
+  "Noun": {
+    "countable": ["CountableNoun"],
+    "uncountable": ["UncountableNoun"],
+    "plural-only": ["PluraliaTantum"],
+    "collective": ["CollectiveNoun"]
+  },
+  "Verb": {
+    "transitive": ["TransitiveVerb"],
+    "intransitive": ["IntransitiveVerb"],
+    "ambitransitive": ["TransitiveVerb", "IntransitiveVerb"],
+    "ditransitive": ["DitransitiveVerb"],
+    "ergative": ["ErgativeVerb"],
+    "reflexive": ["ReflexiveVerb"],
+    "auxiliary": ["AuxiliaryVerb"]
+  },
+  "Adjective": {
+    "not-comparable": ["UncomparableAdjective"]
+  },
+  "Adverb": {
+    "not-comparable": ["UncomparableAdverb"]
+  }
+}

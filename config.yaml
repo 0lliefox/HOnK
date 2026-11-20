@@ -43,7 +43,10 @@ local_files:
   conceptnet_edge_mappings_file: 'supporting_files/mappings/cn_edge_mappings.json'
   conceptnet_pos_mappings_file: 'supporting_files/mappings/cn_pos_mappings.json'
 
-  wiktionary: 'supporting_files/kb/Wiktionary.json'
+  # v1.5.0's entries, as re-filtered on 16 Nov 2026 with each sense's glosses (0 entries differ otherwise); the glosses
+  # are read only to parse form-of senses, never written to the graph
+  wiktionary: 'supporting_files/kb/Wiktionary_2026-03-03/Wiktionary.json'
+  wiktionary_tag_mappings_file: 'supporting_files/mappings/wk_tag_mappings.json'
   wiktionary_edge_mappings_file: 'supporting_files/mappings/wk_edge_mappings.json'
   wiktionary_pos_mappings_file: 'supporting_files/mappings/wk_pos_mappings.json'
 
