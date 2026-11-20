@@ -74,3 +74,14 @@ def test_every_place_is_loaded_whatever_its_name():
     places = [_place(7352401, "City Center", "P", "PPL", "PK"), _place(1168579, "Pakistan", "A", "PCLI", "PK")]
     concepts, relations = _load(places, {"1168579": ["7352401"]})
     assert "7352401" in concepts and relations == [("7352401", "partOf", "1168579")]
+
+
+def test_a_city_is_a_gpe_and_a_section_of_one_or_a_mountain_is_not():
+    """OntoNotes' GPE is "countries, cities, states"; v1.6.0 typed class A alone GPE, so every city, town and village
+    (class P, 4.83M places) was LOC, the type for non-GPE locations: Newcastle upon Tyne was LOC."""
+    places = [_place(2641170, "Newcastle upon Tyne", "P", "PPLA2"), _place(2635167, "United Kingdom", "A", "PCLI"),
+              _place(6690770, "Jesmond", "P", "PPLX"), _place(2634359, "Ben Nevis", "T", "MT"),
+              _place(3333178, "Newcastle upon Tyne", "A", "ADM2")]
+    concepts, _ = _load(places, {})
+    assert {k: v[1] for k, v in concepts.items()} == {"2641170": "GPE", "2635167": "GPE", "6690770": "LOC",
+                                                       "2634359": "LOC", "3333178": "GPE"}

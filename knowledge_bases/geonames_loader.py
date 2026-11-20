@@ -7,6 +7,30 @@ from tqdm import tqdm
 from knowledge_bases.abstract_loader import AbstractLoader
 
 
+# GPE (geo-political entity: a population, a government and a location, after ACE; OntoNotes, which the parsers
+# downstream use, has "countries, cities, states", and LOC for the non-GPE locations) or LOC for a GeoNames place, by
+# its feature class and code, from GeoNames' definitions (geonames.org/export/codes.html), fixed 16 Nov 2026 from the
+# definitions alone, before any downstream result was seen. GPE: class A (administrative units) and class P
+# (populated places: "a city, town, village, or other agglomeration of buildings where people live and work"), former
+# ones included, as a former country is still a GPE; LOC: every other class, and these codes of A and P:
+LOC_CODES = {
+    "A.LTER": "leased area: a tract of land leased to another country, usually for military installations",
+    "A.ZNB": "buffer zone: a zone recognized as a buffer between two nations",
+    "A.PRSH": "parish: an ecclesiastical district",
+    "P.PPLX": "section of populated place: part of a GPE, not one",
+    "P.PPLL": "populated locality: an area similar to a locality (of indefinite boundaries)",
+}
+GPE_CLASSES = ("A", "P")
+
+
+def place_type(feature_class, feature_code):
+    """'GPE' or 'LOC' for a GeoNames place. Up to v1.6.0 class A alone was GPE, so 4.83M cities, towns and villages
+    were LOC, the type defined as non-GPE (Newcastle upon Tyne LOC)."""
+    if feature_class in GPE_CLASSES and f"{feature_class}.{feature_code}" not in LOC_CODES:
+        return "GPE"
+    return "LOC"
+
+
 class GeoNamesLoader(AbstractLoader):
     def __init__(self, builder):
         super().__init__(builder)
@@ -65,11 +89,7 @@ class GeoNamesLoader(AbstractLoader):
                         n_id, name, _, translations, _, _, feature_class, feature_code = line[
                             :8]  # https://download.geonames.org/export/dump/readme.txt
 
-                        # 'A' is country, state, region: http://www.geonames.org/export/codes.html
-                        if feature_class == 'A':
-                            pos = 'GPE'
-                        else:
-                            pos = 'LOC'
+                        pos = place_type(feature_class, feature_code)
 
                         # Key each GeoNames place by its geonameid, i.e. its source-level
                         # identity. Preserving source-level identity granularity is HOnK's core
