@@ -11,7 +11,12 @@ from tqdm import tqdm
 from .abstract_loader import AbstractLoader
 
 
+WNP = 'http://wordnet-rdf.princeton.edu/ontology#'
+
+
 class WordNetLoader(AbstractLoader):
+    CACHE_NAME = 'synset_data_with_sense_relations'
+
     def __init__(self, builder):
         super().__init__(builder)
         self.source = "WordNet"
@@ -51,7 +56,8 @@ class WordNetLoader(AbstractLoader):
     def parse_data(self):
         filepath = self.config['local_files']['wordnet']
         try:
-            synset_data = self.pickle_manager.load('synset_data')
+            # 'synset_data' until v1.6.0, whose caches hold no sense-level relations: never read one as this shape.
+            synset_data = self.pickle_manager.load(self.CACHE_NAME)
             if not synset_data:
                 logging.info(f"Loading WordNet data from file: '{filepath}'...")
                 logging.info("Parsing WordNet file (this may take a few minutes)...")
@@ -262,6 +268,23 @@ class WordNetLoader(AbstractLoader):
                                 },
                                 rel_fragment, 1.0, cursor)
 
+            logging.info("Adding mapped sense-level relationships...")
+            # WordNet states some relations (every antonym, some 'also' and domain_member_* links) between two senses,
+            # not two synsets: each joins exactly the nodes of those two lemmas, not every lemma of the two synsets.
+            for synset_uri, data in tqdm(sorted(synset_data.items()), desc="Adding WordNet Sense Relations",
+                                         disable=not self.verbose):
+                for rel_fragment, term, related_uri, related_term in sorted(data.get('sense_relations', ())):
+                    if not self.mappings.get(rel_fragment.lower()):
+                        continue
+                    start_id = synset_item_to_db_id.get((synset_uri, term))
+                    end_id = synset_item_to_db_id.get((related_uri, related_term))
+                    if start_id is None or end_id is None:
+                        continue
+                    self.add_relation(
+                        {'id': start_id[0], 'term': start_id[1], 'pos': start_id[2], 'sense': start_id[3]},
+                        {'id': end_id[0], 'term': end_id[1], 'pos': end_id[2], 'sense': end_id[3]},
+                        rel_fragment, 1.0, cursor)
+
         if getattr(self, 'mode', None) == 'db':
             with self.conn.cursor() as cursor:
                 iterate_over_file(cursor)
@@ -269,43 +292,102 @@ class WordNetLoader(AbstractLoader):
         else:
             iterate_over_file()
 
+    def get_sense_index(self, g, synset_data):
+        """Each WordNet sense IRI -> (synset IRI, lemma) of the node its lemma has in that synset: the lemon:LexicalSense
+        that references the synset, written as its entry's canonical form, when the synset has that lemma (exactly, or
+        apart from case if only one lemma matches)."""
+        sense_query = """
+                    PREFIX lemon: <http://lemon-model.net/lemon#>
+
+                    SELECT ?sense ?synset ?written
+                    WHERE {
+                        ?sense lemon:reference ?synset .
+                        ?entry lemon:sense ?sense .
+                        ?entry lemon:canonicalForm ?form .
+                        ?form lemon:writtenRep ?written . FILTER(langMatches(lang(?written), "eng")) .
+                    }
+                """
+        logging.info("Querying for WordNet senses...")
+        if self.graph_type == 'oxigraph':
+            senses = [(r['sense'].value, r['synset'].value, r['written'].value) for r in g.query(sense_query)]
+        else:
+            senses = [(str(r.sense), str(r.synset), str(r.written)) for r in g.query(sense_query)]
+        sense_index, unplaced = {}, 0
+        for sense_uri, synset_uri, written in sorted(senses):
+            data = synset_data.get(synset_uri)
+            if data is None:
+                continue
+            if written in data['lemmas']:
+                sense_index[sense_uri] = (synset_uri, written)
+                continue
+            same = [lemma for lemma in data['lemmas'] if lemma.lower() == written.lower()]
+            if len(same) == 1:
+                sense_index[sense_uri] = (synset_uri, same[0])
+            else:
+                unplaced += 1
+        logging.info(f"Found {len(senses)} sense rows; {len(sense_index)} placed on a lemma, {unplaced} not.")
+        return sense_index
+
     def get_relationships(self, g, synset_data):
+        """Relations between synsets go to `relations` as (relation, related synset). Relations WordNet states between
+        two senses (until v1.6.1 never read: every antonym) go to their synset's `sense_relations` as (relation,
+        lemma, related synset, related lemma). A relation may name a sense by an IRI whose case differs from the
+        sense's own (Nonconformist antonym anglican-n#1-n; the sense is Anglican-n#1-n): it is read as the one sense it
+        names apart from case, if there is only one."""
         logging.info("Querying for WordNet relationships using targeted queries...")
         relations_to_query = list(self.mappings.keys())
-        total_relations_found = 0
+        total_relations_found = sense_rows = 0
+        for data in synset_data.values():
+            data.setdefault('sense_relations', set())
+        sense_index = self.get_sense_index(g, synset_data)
+        by_lower = defaultdict(list)
+        for uri in sense_index:
+            by_lower[uri.lower()].append(uri)
+
+        def sense_of(uri):
+            if uri in sense_index:
+                return sense_index[uri]
+            matches = by_lower.get(uri.lower(), ())
+            return sense_index[matches[0]] if len(matches) == 1 else None
 
         for rel_fragment in tqdm(relations_to_query, desc="Querying Relation Types",
                                  disable=not getattr(self, 'verbose', False)):
             relation_query = f"""
                         PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
                         PREFIX wnp: <http://wordnet-rdf.princeton.edu/ontology#>
-                        SELECT ?synset ?related_synset
+                        PREFIX lemon: <http://lemon-model.net/lemon#>
+                        SELECT ?subject ?kind ?object
                         WHERE {{
-                            ?synset wnp:{rel_fragment} ?related_synset .
-                            ?synset rdf:type wnp:Synset .
+                            VALUES ?kind {{ wnp:Synset lemon:LexicalSense }}
+                            ?subject wnp:{rel_fragment} ?object .
+                            ?subject rdf:type ?kind .
                         }}
                     """
             try:
                 relation_results = list(g.query(relation_query)) if self.graph_type == 'oxigraph' else g.query(
                     relation_query)
-                total_relations_found += len(relation_results)
                 for row in relation_results:
                     if self.graph_type == 'oxigraph':
-                        synset_uri = row['synset'].value
-                        related_synset_uri = row['related_synset'].value
+                        subject_uri, kind, object_uri = row['subject'].value, row['kind'].value, row['object'].value
                     else:
-                        synset_uri = str(row.synset)
-                        related_synset_uri = str(row.related_synset)
+                        subject_uri, kind, object_uri = str(row.subject), str(row.kind), str(row.object)
 
-                    if synset_uri in synset_data:
-                        synset_data[synset_uri]['relations'].add((rel_fragment, related_synset_uri))
+                    if kind == WNP + 'Synset':
+                        total_relations_found += 1
+                        if subject_uri in synset_data:
+                            synset_data[subject_uri]['relations'].add((rel_fragment, object_uri))
+                    else:
+                        sense_rows += 1
+                        start, end = sense_of(subject_uri), sense_of(object_uri)
+                        if start is not None and end is not None:
+                            synset_data[start[0]]['sense_relations'].add((rel_fragment, start[1], end[0], end[1]))
             except Exception as e:
                 logging.warning(f"Could not query for relation '{rel_fragment}': {e}")
 
-        logging.info(f"Found {total_relations_found} total relationship rows across all types.")
+        logging.info(f"Found {total_relations_found} synset-level and {sense_rows} sense-level relationship rows.")
         logging.info(f"Aggregated data for {len(synset_data)} unique synsets.")
 
-        self.pickle_manager.save('synset_data', synset_data)
+        self.pickle_manager.save(self.CACHE_NAME, synset_data)
 
     def get_components(self, g, synset_data):
         component_query = """

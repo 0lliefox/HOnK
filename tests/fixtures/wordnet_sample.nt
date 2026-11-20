@@ -1,0 +1,170 @@
+# A small sample of Princeton WordNet 3.1 RDF (supporting_files/kb/WordNet.nt, lemon model), for
+# tests/test_wordnet_identity.py. Synsets: 113977471-n being/existence (a multiword member, face of the earth),
+# 100024900-n state (its hypernym), 113983104-n nonbeing (sense-level antonym of being-n#1-n), 108437235-n
+# depository financial institution (bank, banking concern), 108479077-n bank (arrangement; same lexical domain,
+# noun.group, as 108437235-n), 104185251-n 78 (the label "78" has no lexical sense: its entry 78-n has no triples).
+# being-n#2-n points at a synset outside the sample. Translations, samples and
+# links to synsets outside the sample are left out.
+<http://wordnet-rdf.princeton.edu/wn31/100024900-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "the way something is with respect to its main attributes"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/100024900-n> <http://wordnet-rdf.princeton.edu/ontology#hyponym> <http://wordnet-rdf.princeton.edu/wn31/113977471-n> .
+<http://wordnet-rdf.princeton.edu/wn31/100024900-n> <http://wordnet-rdf.princeton.edu/ontology#hyponym> <http://wordnet-rdf.princeton.edu/wn31/113983104-n> .
+<http://wordnet-rdf.princeton.edu/wn31/100024900-n> <http://wordnet-rdf.princeton.edu/ontology#lexical_domain> <http://wordnet-rdf.princeton.edu/ontology#noun.tops> .
+<http://wordnet-rdf.princeton.edu/wn31/100024900-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/100024900-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/state-n> .
+<http://wordnet-rdf.princeton.edu/wn31/100024900-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://wordnet-rdf.princeton.edu/ontology#Synset> .
+<http://wordnet-rdf.princeton.edu/wn31/100024900-n> <http://www.w3.org/2000/01/rdf-schema#label> "state"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/104185251-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "a shellac based phonograph record that played at 78 revolutions per minute"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/104185251-n> <http://wordnet-rdf.princeton.edu/ontology#lexical_domain> <http://wordnet-rdf.princeton.edu/ontology#noun.artifact> .
+<http://wordnet-rdf.princeton.edu/wn31/104185251-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/104185251-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/78-n> .
+<http://wordnet-rdf.princeton.edu/wn31/104185251-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/seventy-eight-n> .
+<http://wordnet-rdf.princeton.edu/wn31/104185251-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://wordnet-rdf.princeton.edu/ontology#Synset> .
+<http://wordnet-rdf.princeton.edu/wn31/104185251-n> <http://www.w3.org/2000/01/rdf-schema#label> "78"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/104185251-n> <http://www.w3.org/2000/01/rdf-schema#label> "seventy-eight"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108437235-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "a financial institution that accepts deposits and channels the money into lending activities"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108437235-n> <http://wordnet-rdf.princeton.edu/ontology#lexical_domain> <http://wordnet-rdf.princeton.edu/ontology#noun.group> .
+<http://wordnet-rdf.princeton.edu/wn31/108437235-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/108437235-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/bank-n> .
+<http://wordnet-rdf.princeton.edu/wn31/108437235-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/banking+company-n> .
+<http://wordnet-rdf.princeton.edu/wn31/108437235-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/banking+concern-n> .
+<http://wordnet-rdf.princeton.edu/wn31/108437235-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/depository+financial+institution-n> .
+<http://wordnet-rdf.princeton.edu/wn31/108437235-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://wordnet-rdf.princeton.edu/ontology#Synset> .
+<http://wordnet-rdf.princeton.edu/wn31/108437235-n> <http://www.w3.org/2000/01/rdf-schema#label> "bank"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108437235-n> <http://www.w3.org/2000/01/rdf-schema#label> "banking company"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108437235-n> <http://www.w3.org/2000/01/rdf-schema#label> "banking concern"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108437235-n> <http://www.w3.org/2000/01/rdf-schema#label> "depository financial institution"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108479077-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "an arrangement of similar objects in a row or in tiers"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/108479077-n> <http://wordnet-rdf.princeton.edu/ontology#lexical_domain> <http://wordnet-rdf.princeton.edu/ontology#noun.group> .
+<http://wordnet-rdf.princeton.edu/wn31/108479077-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/108479077-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/bank-n> .
+<http://wordnet-rdf.princeton.edu/wn31/108479077-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://wordnet-rdf.princeton.edu/ontology#Synset> .
+<http://wordnet-rdf.princeton.edu/wn31/108479077-n> <http://www.w3.org/2000/01/rdf-schema#label> "bank"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/113977471-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "the state or fact of existing"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/113977471-n> <http://wordnet-rdf.princeton.edu/ontology#hypernym> <http://wordnet-rdf.princeton.edu/wn31/100024900-n> .
+<http://wordnet-rdf.princeton.edu/wn31/113977471-n> <http://wordnet-rdf.princeton.edu/ontology#lexical_domain> <http://wordnet-rdf.princeton.edu/ontology#noun.state> .
+<http://wordnet-rdf.princeton.edu/wn31/113977471-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/113977471-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/being-n> .
+<http://wordnet-rdf.princeton.edu/wn31/113977471-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/beingness-n> .
+<http://wordnet-rdf.princeton.edu/wn31/113977471-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/existence-n> .
+<http://wordnet-rdf.princeton.edu/wn31/113977471-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/face+of+the+earth-n> .
+<http://wordnet-rdf.princeton.edu/wn31/113977471-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://wordnet-rdf.princeton.edu/ontology#Synset> .
+<http://wordnet-rdf.princeton.edu/wn31/113977471-n> <http://www.w3.org/2000/01/rdf-schema#label> "being"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/113977471-n> <http://www.w3.org/2000/01/rdf-schema#label> "beingness"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/113977471-n> <http://www.w3.org/2000/01/rdf-schema#label> "existence"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/113977471-n> <http://www.w3.org/2000/01/rdf-schema#label> "face of the earth"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/113983104-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "the state of not being"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/113983104-n> <http://wordnet-rdf.princeton.edu/ontology#hypernym> <http://wordnet-rdf.princeton.edu/wn31/100024900-n> .
+<http://wordnet-rdf.princeton.edu/wn31/113983104-n> <http://wordnet-rdf.princeton.edu/ontology#lexical_domain> <http://wordnet-rdf.princeton.edu/ontology#noun.state> .
+<http://wordnet-rdf.princeton.edu/wn31/113983104-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/113983104-n> <http://wordnet-rdf.princeton.edu/ontology#synset_member> <http://wordnet-rdf.princeton.edu/wn31/nonbeing-n> .
+<http://wordnet-rdf.princeton.edu/wn31/113983104-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://wordnet-rdf.princeton.edu/ontology#Synset> .
+<http://wordnet-rdf.princeton.edu/wn31/113983104-n> <http://www.w3.org/2000/01/rdf-schema#label> "nonbeing"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/bank-n#2-n> <http://lemon-model.net/lemon#reference> <http://wordnet-rdf.princeton.edu/wn31/108437235-n> .
+<http://wordnet-rdf.princeton.edu/wn31/bank-n#2-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "a financial institution that accepts deposits and channels the money into lending activities"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/bank-n#2-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalSense> .
+<http://wordnet-rdf.princeton.edu/wn31/bank-n#4-n> <http://lemon-model.net/lemon#reference> <http://wordnet-rdf.princeton.edu/wn31/108479077-n> .
+<http://wordnet-rdf.princeton.edu/wn31/bank-n#4-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "an arrangement of similar objects in a row or in tiers"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/bank-n#4-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalSense> .
+<http://wordnet-rdf.princeton.edu/wn31/bank-n#CanonicalForm> <http://lemon-model.net/lemon#writtenRep> "bank"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/bank-n#CanonicalForm> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#Form> .
+<http://wordnet-rdf.princeton.edu/wn31/bank-n> <http://lemon-model.net/lemon#canonicalForm> <http://wordnet-rdf.princeton.edu/wn31/bank-n#CanonicalForm> .
+<http://wordnet-rdf.princeton.edu/wn31/bank-n> <http://lemon-model.net/lemon#sense> <http://wordnet-rdf.princeton.edu/wn31/bank-n#2-n> .
+<http://wordnet-rdf.princeton.edu/wn31/bank-n> <http://lemon-model.net/lemon#sense> <http://wordnet-rdf.princeton.edu/wn31/bank-n#4-n> .
+<http://wordnet-rdf.princeton.edu/wn31/bank-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/bank-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalEntry> .
+<http://wordnet-rdf.princeton.edu/wn31/banking+company-n#1-n> <http://lemon-model.net/lemon#reference> <http://wordnet-rdf.princeton.edu/wn31/108437235-n> .
+<http://wordnet-rdf.princeton.edu/wn31/banking+company-n#1-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "a financial institution that accepts deposits and channels the money into lending activities"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/banking+company-n#1-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalSense> .
+<http://wordnet-rdf.princeton.edu/wn31/banking+company-n#CanonicalForm> <http://lemon-model.net/lemon#writtenRep> "banking company"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/banking+company-n#CanonicalForm> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#Form> .
+<http://wordnet-rdf.princeton.edu/wn31/banking+company-n> <http://lemon-model.net/lemon#canonicalForm> <http://wordnet-rdf.princeton.edu/wn31/banking+company-n#CanonicalForm> .
+<http://wordnet-rdf.princeton.edu/wn31/banking+company-n> <http://lemon-model.net/lemon#sense> <http://wordnet-rdf.princeton.edu/wn31/banking+company-n#1-n> .
+<http://wordnet-rdf.princeton.edu/wn31/banking+company-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/banking+company-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalEntry> .
+<http://wordnet-rdf.princeton.edu/wn31/banking+concern-n#1-n> <http://lemon-model.net/lemon#reference> <http://wordnet-rdf.princeton.edu/wn31/108437235-n> .
+<http://wordnet-rdf.princeton.edu/wn31/banking+concern-n#1-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "a financial institution that accepts deposits and channels the money into lending activities"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/banking+concern-n#1-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalSense> .
+<http://wordnet-rdf.princeton.edu/wn31/banking+concern-n#CanonicalForm> <http://lemon-model.net/lemon#writtenRep> "banking concern"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/banking+concern-n#CanonicalForm> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#Form> .
+<http://wordnet-rdf.princeton.edu/wn31/banking+concern-n> <http://lemon-model.net/lemon#canonicalForm> <http://wordnet-rdf.princeton.edu/wn31/banking+concern-n#CanonicalForm> .
+<http://wordnet-rdf.princeton.edu/wn31/banking+concern-n> <http://lemon-model.net/lemon#sense> <http://wordnet-rdf.princeton.edu/wn31/banking+concern-n#1-n> .
+<http://wordnet-rdf.princeton.edu/wn31/banking+concern-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/banking+concern-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalEntry> .
+<http://wordnet-rdf.princeton.edu/wn31/being-n#1-n> <http://lemon-model.net/lemon#reference> <http://wordnet-rdf.princeton.edu/wn31/113977471-n> .
+<http://wordnet-rdf.princeton.edu/wn31/being-n#1-n> <http://wordnet-rdf.princeton.edu/ontology#antonym> <http://wordnet-rdf.princeton.edu/wn31/nonbeing-n#1-n> .
+<http://wordnet-rdf.princeton.edu/wn31/being-n#1-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "the state or fact of existing"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/being-n#1-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalSense> .
+<http://wordnet-rdf.princeton.edu/wn31/being-n#2-n> <http://lemon-model.net/lemon#reference> <http://wordnet-rdf.princeton.edu/wn31/100004475-n> .
+<http://wordnet-rdf.princeton.edu/wn31/being-n#2-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "a living thing that has (or can develop) the ability to act or function independently"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/being-n#2-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalSense> .
+<http://wordnet-rdf.princeton.edu/wn31/being-n#CanonicalForm> <http://lemon-model.net/lemon#writtenRep> "being"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/being-n#CanonicalForm> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#Form> .
+<http://wordnet-rdf.princeton.edu/wn31/being-n> <http://lemon-model.net/lemon#canonicalForm> <http://wordnet-rdf.princeton.edu/wn31/being-n#CanonicalForm> .
+<http://wordnet-rdf.princeton.edu/wn31/being-n> <http://lemon-model.net/lemon#sense> <http://wordnet-rdf.princeton.edu/wn31/being-n#1-n> .
+<http://wordnet-rdf.princeton.edu/wn31/being-n> <http://lemon-model.net/lemon#sense> <http://wordnet-rdf.princeton.edu/wn31/being-n#2-n> .
+<http://wordnet-rdf.princeton.edu/wn31/being-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/being-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalEntry> .
+<http://wordnet-rdf.princeton.edu/wn31/beingness-n#1-n> <http://lemon-model.net/lemon#reference> <http://wordnet-rdf.princeton.edu/wn31/113977471-n> .
+<http://wordnet-rdf.princeton.edu/wn31/beingness-n#1-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "the state or fact of existing"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/beingness-n#1-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalSense> .
+<http://wordnet-rdf.princeton.edu/wn31/beingness-n#CanonicalForm> <http://lemon-model.net/lemon#writtenRep> "beingness"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/beingness-n#CanonicalForm> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#Form> .
+<http://wordnet-rdf.princeton.edu/wn31/beingness-n> <http://lemon-model.net/lemon#canonicalForm> <http://wordnet-rdf.princeton.edu/wn31/beingness-n#CanonicalForm> .
+<http://wordnet-rdf.princeton.edu/wn31/beingness-n> <http://lemon-model.net/lemon#sense> <http://wordnet-rdf.princeton.edu/wn31/beingness-n#1-n> .
+<http://wordnet-rdf.princeton.edu/wn31/beingness-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/beingness-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalEntry> .
+<http://wordnet-rdf.princeton.edu/wn31/depository+financial+institution-n#1-n> <http://lemon-model.net/lemon#reference> <http://wordnet-rdf.princeton.edu/wn31/108437235-n> .
+<http://wordnet-rdf.princeton.edu/wn31/depository+financial+institution-n#1-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "a financial institution that accepts deposits and channels the money into lending activities"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/depository+financial+institution-n#1-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalSense> .
+<http://wordnet-rdf.princeton.edu/wn31/depository+financial+institution-n#CanonicalForm> <http://lemon-model.net/lemon#writtenRep> "depository financial institution"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/depository+financial+institution-n#CanonicalForm> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#Form> .
+<http://wordnet-rdf.princeton.edu/wn31/depository+financial+institution-n> <http://lemon-model.net/lemon#canonicalForm> <http://wordnet-rdf.princeton.edu/wn31/depository+financial+institution-n#CanonicalForm> .
+<http://wordnet-rdf.princeton.edu/wn31/depository+financial+institution-n> <http://lemon-model.net/lemon#sense> <http://wordnet-rdf.princeton.edu/wn31/depository+financial+institution-n#1-n> .
+<http://wordnet-rdf.princeton.edu/wn31/depository+financial+institution-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/depository+financial+institution-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalEntry> .
+<http://wordnet-rdf.princeton.edu/wn31/existence-n#1-n> <http://lemon-model.net/lemon#reference> <http://wordnet-rdf.princeton.edu/wn31/113977471-n> .
+<http://wordnet-rdf.princeton.edu/wn31/existence-n#1-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "the state or fact of existing"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/existence-n#1-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalSense> .
+<http://wordnet-rdf.princeton.edu/wn31/existence-n#CanonicalForm> <http://lemon-model.net/lemon#writtenRep> "existence"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/existence-n#CanonicalForm> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#Form> .
+<http://wordnet-rdf.princeton.edu/wn31/existence-n> <http://lemon-model.net/lemon#canonicalForm> <http://wordnet-rdf.princeton.edu/wn31/existence-n#CanonicalForm> .
+<http://wordnet-rdf.princeton.edu/wn31/existence-n> <http://lemon-model.net/lemon#sense> <http://wordnet-rdf.princeton.edu/wn31/existence-n#1-n> .
+<http://wordnet-rdf.princeton.edu/wn31/existence-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/existence-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalEntry> .
+<http://wordnet-rdf.princeton.edu/wn31/face+of+the+earth-n#1-n> <http://lemon-model.net/lemon#reference> <http://wordnet-rdf.princeton.edu/wn31/113977471-n> .
+<http://wordnet-rdf.princeton.edu/wn31/face+of+the+earth-n#1-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "the state or fact of existing"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/face+of+the+earth-n#1-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalSense> .
+<http://wordnet-rdf.princeton.edu/wn31/face+of+the+earth-n#CanonicalForm> <http://lemon-model.net/lemon#writtenRep> "face of the earth"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/face+of+the+earth-n#CanonicalForm> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#Form> .
+<http://wordnet-rdf.princeton.edu/wn31/face+of+the+earth-n> <http://lemon-model.net/lemon#canonicalForm> <http://wordnet-rdf.princeton.edu/wn31/face+of+the+earth-n#CanonicalForm> .
+<http://wordnet-rdf.princeton.edu/wn31/face+of+the+earth-n> <http://lemon-model.net/lemon#sense> <http://wordnet-rdf.princeton.edu/wn31/face+of+the+earth-n#1-n> .
+<http://wordnet-rdf.princeton.edu/wn31/face+of+the+earth-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/face+of+the+earth-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalEntry> .
+<http://wordnet-rdf.princeton.edu/wn31/nonbeing-n#1-n> <http://lemon-model.net/lemon#reference> <http://wordnet-rdf.princeton.edu/wn31/113983104-n> .
+<http://wordnet-rdf.princeton.edu/wn31/nonbeing-n#1-n> <http://wordnet-rdf.princeton.edu/ontology#antonym> <http://wordnet-rdf.princeton.edu/wn31/being-n#1-n> .
+<http://wordnet-rdf.princeton.edu/wn31/nonbeing-n#1-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "the state of not being"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/nonbeing-n#1-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalSense> .
+<http://wordnet-rdf.princeton.edu/wn31/nonbeing-n#CanonicalForm> <http://lemon-model.net/lemon#writtenRep> "nonbeing"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/nonbeing-n#CanonicalForm> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#Form> .
+<http://wordnet-rdf.princeton.edu/wn31/nonbeing-n> <http://lemon-model.net/lemon#canonicalForm> <http://wordnet-rdf.princeton.edu/wn31/nonbeing-n#CanonicalForm> .
+<http://wordnet-rdf.princeton.edu/wn31/nonbeing-n> <http://lemon-model.net/lemon#sense> <http://wordnet-rdf.princeton.edu/wn31/nonbeing-n#1-n> .
+<http://wordnet-rdf.princeton.edu/wn31/nonbeing-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/nonbeing-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalEntry> .
+<http://wordnet-rdf.princeton.edu/wn31/seventy-eight-n#2-n> <http://lemon-model.net/lemon#reference> <http://wordnet-rdf.princeton.edu/wn31/104185251-n> .
+<http://wordnet-rdf.princeton.edu/wn31/seventy-eight-n#2-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "a shellac based phonograph record that played at 78 revolutions per minute"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/seventy-eight-n#2-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalSense> .
+<http://wordnet-rdf.princeton.edu/wn31/seventy-eight-n#CanonicalForm> <http://lemon-model.net/lemon#writtenRep> "seventy-eight"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/seventy-eight-n#CanonicalForm> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#Form> .
+<http://wordnet-rdf.princeton.edu/wn31/seventy-eight-n> <http://lemon-model.net/lemon#canonicalForm> <http://wordnet-rdf.princeton.edu/wn31/seventy-eight-n#CanonicalForm> .
+<http://wordnet-rdf.princeton.edu/wn31/seventy-eight-n> <http://lemon-model.net/lemon#sense> <http://wordnet-rdf.princeton.edu/wn31/seventy-eight-n#2-n> .
+<http://wordnet-rdf.princeton.edu/wn31/seventy-eight-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/seventy-eight-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalEntry> .
+<http://wordnet-rdf.princeton.edu/wn31/state-n#2-n> <http://lemon-model.net/lemon#reference> <http://wordnet-rdf.princeton.edu/wn31/100024900-n> .
+<http://wordnet-rdf.princeton.edu/wn31/state-n#2-n> <http://wordnet-rdf.princeton.edu/ontology#gloss> "the way something is with respect to its main attributes"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/state-n#2-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalSense> .
+<http://wordnet-rdf.princeton.edu/wn31/state-n#CanonicalForm> <http://lemon-model.net/lemon#writtenRep> "state"@eng .
+<http://wordnet-rdf.princeton.edu/wn31/state-n#CanonicalForm> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#Form> .
+<http://wordnet-rdf.princeton.edu/wn31/state-n> <http://lemon-model.net/lemon#canonicalForm> <http://wordnet-rdf.princeton.edu/wn31/state-n#CanonicalForm> .
+<http://wordnet-rdf.princeton.edu/wn31/state-n> <http://lemon-model.net/lemon#sense> <http://wordnet-rdf.princeton.edu/wn31/state-n#2-n> .
+<http://wordnet-rdf.princeton.edu/wn31/state-n> <http://wordnet-rdf.princeton.edu/ontology#part_of_speech> <http://wordnet-rdf.princeton.edu/ontology#noun> .
+<http://wordnet-rdf.princeton.edu/wn31/state-n> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://lemon-model.net/lemon#LexicalEntry> .
