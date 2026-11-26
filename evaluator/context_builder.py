@@ -44,16 +44,20 @@ def format_context(
                     if " " not in k and (" " in label or "-" in label):
                         score -= 0.5
 
+        # Predicates arrive with a weight suffix (eq1, isA2) in HOnK and with ConceptNet's casing (Synonym, IsA)
+        # in the baseline, so both graphs are compared on the same base name.
+        relation = re.sub(r'\d+$', '', p).lower()
+
         # Give priority to strong semantic relationships
-        if p in ['eq', 'synonym', 'equivalentTo', 'sameAs']:
+        if relation in ['eq', 'synonym', 'equivalentto', 'sameas']:
             score += 1.5
-        elif p in ['isA', 'partOf', 'instanceOf']:
+        elif relation in ['isa', 'partof', 'instanceof']:
             score += 1.0
-        elif p in ['relatedTo', 'hasContext']:
+        elif relation in ['relatedto', 'hascontext']:
             score += 0.2
 
         # Heavily penalise morphological/etymological derivations
-        if p in ['derivedFrom', 'etymologicallyRelatedTo', 'formOf']:
+        if relation in ['derivedfrom', 'etymologicallyrelatedto', 'formof']:
             score -= 1.0
 
         # Slightly penalise highly generic hub nodes to filter out noise
@@ -66,7 +70,11 @@ def format_context(
 
     # Bridging triples sorted by relevance so semantic bridges appear before
     # geographic coincidences regardless of pyoxigraph storage order.
-    bridges_sorted = sorted(bridging_triples, key=_relevance, reverse=True)
+    # Ties fall back to the triple itself: `triples` is a set, so its iteration order changes with the hash seed.
+    def _rank(triple: Tuple[str, str, str]) -> Tuple[float, Tuple[str, str, str]]:
+        return -_relevance(triple), triple
+
+    bridges_sorted = sorted(bridging_triples, key=_rank)
     bridges_shown = bridges_sorted[:max_bridge_triples]
     if bridges_shown:
         lines.append("--- Direct Keyword Connections ---")
@@ -78,8 +86,7 @@ def format_context(
     bridge_set = set(bridging_triples)
     general = sorted(
         (t for t in triples if t not in bridge_set and _relevance(t) > 0),
-        key=_relevance,
-        reverse=True,
+        key=_rank,
     )
     if general and general_cap > 0:
         lines.append("--- General Semantic Context ---")
