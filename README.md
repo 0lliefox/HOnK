@@ -32,7 +32,10 @@ grant all on schema public to fox;
 
 Fetch the knowledge bases (Parmenides, ConceptNet, Wiktionary, WordNet, GeoNames) with `./download_knowledge.sh`.
 The files used in the experiments are also on [OSF](https://osf.io/8mqs4/?view_only=282c38027c8043d5abd76a98001c31fa).
-Then, in Python 3.10 or 3.11:
+Then install and build. The release was built under Python 3.14.10 (Unicode 16.0), in the conda environment
+`honk_py314` that `slurm/build_release.slurm` activates. What counts as a letter and how text changes case come from
+the interpreter's Unicode database, so build under Python 3.14 to reproduce the release graph. `pyproject.toml` allows
+3.10 or later, and v1.6.1 does not check the version.
 
 ```bash
 pip install .
@@ -49,7 +52,8 @@ uses PostgreSQL, the default and the release's mode; in `graph` mode it uses an 
    A concept is keyed by term, part of speech and sense.
 2. **Clustering:** groups concepts that share external URLs. It is off in v1.6.1.
 3. **Graph construction:** rows become RDF triples, with HOnK's part-of-speech classes.
-4. **Serialisation:** N-Triples (`.nt`), or Turtle through `rapper`.
+4. **Serialisation:** N-Triples (`.nt`), or Turtle through `rapper` (`tools/install_raptor.sh` builds it into
+   `./raptor`).
 5. **Benchmarking:** each stage's wall time and peak memory, in `benchmarking/results/`.
 
 The main `config.yaml` keys are `general.sources`, `general.mode`, `general.normalisation` (`full`, `raw` or

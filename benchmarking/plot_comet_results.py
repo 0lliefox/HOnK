@@ -101,8 +101,8 @@ def plot_benchmarks(output_dir='.', rename_map=None, experiment_path='.', title=
 
         if not os.path.exists(font_path_medium):
             script_dir = os.path.dirname(os.path.abspath(__file__))
-            font_path_medium = os.path.join(script_dir, '../../fonts/Satoshi-Medium.ttf')
-            font_path_bold = os.path.join(script_dir, '../../fonts/Satoshi-Bold.ttf')
+            font_path_medium = os.path.join(script_dir, '../fonts/Satoshi-Medium.ttf')
+            font_path_bold = os.path.join(script_dir, '../fonts/Satoshi-Bold.ttf')
 
         font = fm.FontProperties(fname=font_path_medium, size=20)
         bold_font = fm.FontProperties(fname=font_path_bold, size=20)
