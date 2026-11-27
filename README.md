@@ -35,7 +35,8 @@ The files used in the experiments are also on [OSF](https://osf.io/8mqs4/?view_o
 Then install and build. The release was built under Python 3.14.10 (Unicode 16.0), in the conda environment
 `honk_py314` that `slurm/build_release.slurm` activates. What counts as a letter and how text changes case come from
 the interpreter's Unicode database, so build under Python 3.14 to reproduce the release graph. `pyproject.toml` allows
-3.10 or later, and v1.6.1 does not check the version.
+3.10 or later, and v1.6.1 does not check the version. The experiment job scripts in `slurm/` (`honk_array.slurm` and
+the performance and scalability jobs) activate `pg_env`, Python 3.10.19 (Unicode 13.0).
 
 ```bash
 pip install .
