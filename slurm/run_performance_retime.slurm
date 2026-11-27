@@ -6,7 +6,7 @@
 # filter, GeoNames geonameid keying) enlarged the graph by ~75% (50.6M -> 88.4M
 # triples), so the paper's performance/timing tables must be re-measured on the
 # current code. This job re-runs the full 25-config benchmark matrix
-# (configurations.json) x 5 iterations = 125 tasks, exactly as honk_array.slurm
+# (experiments/configurations.json) x 5 iterations = 125 tasks, exactly as honk_array.slurm
 # did for the original numbers, but on the fixed branch.
 #
 # It regenerates the CSVs behind:
@@ -70,7 +70,7 @@ sleep 5
 psql -h localhost -p $PORT -d postgres -U fox -c "CREATE DATABASE ontology_db;"
 
 # 4. Generate this run's config and capture the global run id
-OUTPUT=$(python3 run_experiments.py --iteration $ITERATION --config-index $CONFIG_INDEX)
+OUTPUT=$(python3 experiments/run_experiments.py --iteration $ITERATION --config-index $CONFIG_INDEX)
 read -r TEMP_CONFIG_FILE RUN_ID <<< "$OUTPUT"
 echo "Global Run ID: $RUN_ID using $TEMP_CONFIG_FILE"
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """run_ablation_downstream.py — downstream evaluation per method-versus-data arm.
 
-The method-versus-data ablation (configurations_ablation.json) reports intrinsic
+The method-versus-data ablation (experiments/configurations_ablation.json) reports intrinsic
 graph statistics per arm. This runner answers the complementary question: how do
 the *downstream* retrieval metrics move across the same arms?
 
@@ -47,6 +47,7 @@ ARMS = {
     "d": ("ablation_d_full_clustered.nt", "(d) full, normalised (clustered)"),
 }
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
 ONTOLOGY_DIR = "../ontologies"
 OUT_DIR = Path("ablation_downstream")
 
@@ -55,13 +56,13 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Per-arm downstream ablation runner")
     ap.add_argument("--arms", nargs="+", default=list(ARMS), choices=list(ARMS))
     ap.add_argument("--config", default=None,
-                    help="evaluator config (default: eval_config.yaml, then config.yaml)")
+                    help="evaluator config (default: experiments/eval_config.yaml, then config.yaml)")
     ap.add_argument("--force", action="store_true",
                     help="re-run an arm even if its CSV already exists")
     args = ap.parse_args()
 
     candidates = [args.config] if args.config else [
-        "eval_config.yaml", "../eval_config.yaml", "config.yaml", "../config.yaml"]
+        REPO_ROOT / "experiments" / "eval_config.yaml", REPO_ROOT / "config.yaml"]
     for candidate in candidates:
         if candidate and Path(candidate).is_file():
             cfg = candidate

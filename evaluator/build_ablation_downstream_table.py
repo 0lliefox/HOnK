@@ -38,7 +38,7 @@ ARMS = [
 ARM_A_LABEL = r"(a) ConceptNet only, raw"
 
 # Arm (e) is the released graph. The main evaluation run already compares exactly
-# arm (a) against it (see eval_config.yaml: baseline=ablation_a_conceptnet_raw.nt,
+# arm (a) against it (see experiments/eval_config.yaml: baseline=ablation_a_conceptnet_raw.nt,
 # honk=HOnK-v1-5-0.nt), so its CSV is reused rather than recomputed.
 ARM_E_CSV = Path("evaluation_results.csv")
 ARM_E_LABEL = r"(e) $+$GeoNames $=$ released \gls{onto}"

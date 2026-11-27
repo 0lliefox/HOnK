@@ -48,8 +48,8 @@ sleep 5
 psql -h localhost -p $PORT -d postgres -U fox -c "CREATE DATABASE ontology_db;"
 
 # 4. Generate the specific config for this run
-# Ensure run_experiments.py handles prepending the iteration to the output_file!
-OUTPUT=$(python3 run_experiments.py --iteration $ITERATION --config-index $CONFIG_INDEX)
+# Ensure experiments/run_experiments.py handles prepending the iteration to the output_file!
+OUTPUT=$(python3 experiments/run_experiments.py --iteration $ITERATION --config-index $CONFIG_INDEX)
 read -r TEMP_CONFIG_FILE RUN_ID <<< "$OUTPUT"
 
 echo "Running Global Run ID: $RUN_ID using $TEMP_CONFIG_FILE"

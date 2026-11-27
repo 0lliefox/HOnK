@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: ./run_scalability_tests.sh <input.nt> [--runs N]
+# Usage: experiments/run_scalability_tests.sh <input.nt> [--runs N]
 #
 # Runs the DB clustering scalability test followed by the graph clustering
 # scalability test (both RDF and Oxigraph backends).
@@ -37,7 +37,7 @@ if [[ -z "$INPUT_FILE" ]]; then
 fi
 
 # Run from the project root regardless of where the script is called from
-cd "$(dirname "${BASH_SOURCE[0]}")"
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 echo "============================================"
 echo " DB clustering scalability test"

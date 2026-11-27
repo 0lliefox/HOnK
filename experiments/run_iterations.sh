@@ -1,5 +1,8 @@
 #!/bin/bash
-CONFIGURATIONS_FILE="configurations.json"
+# Usage: experiments/run_iterations.sh [ITERATIONS] [START_GLOBAL_ID]
+# Runs from the repository root regardless of where it is called from.
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+CONFIGURATIONS_FILE="experiments/configurations.json"
 BENCHMARK_FILE="benchmarking/results/timing_final_ontology.csv"
 ITERATIONS=${1:-1}
 START_GLOBAL_ID=${2:-0}
@@ -32,7 +35,7 @@ do
         fi
 
         # Generate config and get filename/run_id
-        OUTPUT=$(python3 run_experiments.py --iteration $i --config-index $j)
+        OUTPUT=$(python3 experiments/run_experiments.py --iteration $i --config-index $j)
 
         if [ $? -ne 0 ]; then
             echo "Error generating configuration."

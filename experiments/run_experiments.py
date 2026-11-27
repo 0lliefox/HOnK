@@ -5,8 +5,10 @@ import sys
 import argparse
 import copy
 
+# Run from the repository root: the base config is the build's own config.yaml, and the generated
+# temp_config_<run>.yaml is written there for build_ontology.py.
 CONFIG_FILE = "config.yaml"
-CONFIGURATIONS_FILE = "configurations.json"
+CONFIGURATIONS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "configurations.json")
 
 def deep_merge(base, overrides):
     for key, value in overrides.items():
@@ -20,7 +22,7 @@ def main():
     parser = argparse.ArgumentParser(description='Generate configuration for a specific run.')
     parser.add_argument('--iteration', type=int, required=True, help='Current iteration index (0-based).')
     parser.add_argument('--config-index', type=int, required=True, help='Index of the configuration in the configurations file.')
-    parser.add_argument('--configurations-file', default=CONFIGURATIONS_FILE, help='Path to the configurations JSON (default: configurations.json).')
+    parser.add_argument('--configurations-file', default=CONFIGURATIONS_FILE, help='Path to the configurations JSON (default: experiments/configurations.json).')
     args = parser.parse_args()
 
     if not os.path.exists(args.configurations_file):

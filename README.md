@@ -73,9 +73,13 @@ The main `config.yaml` keys are `general.sources`, `general.mode`, `general.norm
 cd evaluator && PYTHONPATH=.. ../.venv/bin/python honk_evaluator.py
 ```
 
-Multi-run builds use [`run_experiments.py`](run_experiments.py) with the `configurations*.json` override sets (the
-ablation arms, the ontology variants and the intrinsic comparisons) and [`run_iterations.sh`](run_iterations.sh).
-HPC job scripts are in [`slurm/`](slurm/), and analysis tools in [`tools/`](tools/).
+The experiment drivers are in [`experiments/`](experiments/), and run from the repository root. Multi-run builds
+use [`run_experiments.py`](experiments/run_experiments.py) with the `configurations*.json` override sets (the
+ablation arms, the ontology variants and the intrinsic comparisons) and
+[`run_iterations.sh`](experiments/run_iterations.sh). [`regenerate_intrinsic.sh`](experiments/regenerate_intrinsic.sh)
+regenerates the intrinsic comparisons, [`run_scalability_tests.sh`](experiments/run_scalability_tests.sh) runs the
+clustering scalability tests, `config_cn_only.yaml` is a ConceptNet-only build config and `eval_config.yaml` the
+evaluator's. HPC job scripts are in [`slurm/`](slurm/), and analysis tools in [`tools/`](tools/).
 
 ## Testing
 

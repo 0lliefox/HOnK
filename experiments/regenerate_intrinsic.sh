@@ -14,12 +14,12 @@
 #   ontologies/ are never overwritten; compare or swap them deliberately.
 # * Full-graph builds are large (~6-7 GB each) and take hours; run overnight.
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."   # the repository root
 PY=./.venv/bin/python
 
 for i in 0 1 2 3 4 5; do
-  $PY run_experiments.py --iteration 0 --config-index "$i" \
-      --configurations-file configurations_intrinsic.json
+  $PY experiments/run_experiments.py --iteration 0 --config-index "$i" \
+      --configurations-file experiments/configurations_intrinsic.json
 done
 
 $PY benchmarking/compare_graphs.py \
